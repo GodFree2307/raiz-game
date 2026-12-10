@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Raizedow — Игровой архив</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090d;
+      --surface: #12121a;
+      --crimson: #e61938;
+      --crimson-glow: rgba(230, 25, 56, 0.35);
+      --burgundy: #2c0b13;
+      --silver: #e4e6ef;
+      --muted: #8b90a6;
+      --border: rgba(228, 230, 239, 0.1);
+      --gold: #f5c451;
+      --green: #2ecc71;
+      --blue: #4da6ff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(230, 25, 56, 0.14), transparent 45%),
+        radial-gradient(circle at 85% 10%, rgba(120, 15, 35, 0.18), transparent 40%),
+        var(--bg);
+      color: var(--silver);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 32px 20px 64px;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+
+    header::after {
+      content: '♦';
+      position: absolute;
+      bottom: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg);
+      padding: 0 12px;
+      color: var(--crimson);
+      font-size: 14px;
+    }
+
+    .brand h1 {
+      font-size: clamp(26px, 4vw, 36px);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 span.diamond {
+      color: var(--crimson);
+      text-shadow: 0 0 14px var(--crimson-glow);
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      text-decoration: none;
+      color: var(--silver);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--crimson);
+      box-shadow: 0 0 16px var(--crimson-glow);
+      transform: translateY(-1px);
+    }
+
+    .btn.primary {
+      background: var(--crimson);
+      border-color: var(--crimson);
+      color: #fff;
+    }
+
+    /* Notice */
+    .notice {
+      margin-top: 20px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: rgba(230, 25, 56, 0.1);
+      border: 1px solid rgba(230, 25, 56, 0.35);
+      font-size: 13px;
+      color: var(--silver);
+      display: none;
+    }
+
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin: 28px 0 24px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--silver);
+    }
+
+    .stat-value.accent { color: var(--crimson); }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover { color: var(--silver); border-color: rgba(228,230,239,0.25); }
+
+    .filter-btn.active {
+      background: var(--burgundy);
+      color: #fff;
+      border-color: var(--crimson);
+      box-shadow: 0 0 12px var(--crimson-glow);
+    }
+
+    .search-sort {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    input[type="search"], select {
+      background: var(--surface);
+      color: var(--silver);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input[type="search"]:focus, select:focus {
+      border-color: var(--crimson);
+    }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(230, 25, 56, 0.55);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(230, 25, 56, 0.15);
+    }
+
+    .cover-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(135deg, #1b0a10, #11111a);
+      overflow: hidden;
+    }
+
+    .cover-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cover-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      color: rgba(230, 25, 56, 0.45);
+    }
+
+    .badge-status {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      backdrop-filter: blur(8px);
+      background: rgba(9, 9, 13, 0.78);
+      border: 1px solid var(--border);
+    }
+
+    .status-playing { color: var(--crimson); border-color: var(--crimson); }
+    .status-done { color: var(--green); border-color: rgba(46, 204, 113, 0.45); }
+    .status-drop { color: #ff6b6b; border-color: rgba(255, 107, 107, 0.45); }
+    .status-plan { color: var(--blue); border-color: rgba(77, 166, 255, 0.45); }
+
+    .badge-rating {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(9, 9, 13, 0.85);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .card-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 8px;
+    }
+
+    .card-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .tag-dlc {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--burgundy);
+      color: var(--crimson);
+      border: 1px solid rgba(230, 25, 56, 0.4);
+      flex-shrink: 0;
+    }
+
+    .verdict {
+      font-size: 13px;
+      color: var(--muted);
+      flex: 1;
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .deaths {
+      color: var(--silver);
+      font-weight: 600;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1><span class="diamond">♦</span> Raizedow</h1>
+        <p>Игровой архив • Пройдено, в процессе и планы на стримы</p>
+      </div>
+      <div class="links">
+        <a class="btn primary" href="https://twitch.tv/raizedow_mf" target="_blank" rel="noopener">Twitch</a>
+        <a class="btn" href="https://t.me/raizedowstream" target="_blank" rel="noopener">Телеграм</a>
+      </div>
+    </header>
+
+    <div class="notice" id="notice"></div>
+    <section class="stats" id="stats"></section>
+
+    <section class="controls">
+      <div class="filters" id="filters">
+        <button class="filter-btn active" data-status="all">Все</button>
+        <button class="filter-btn" data-status="playing">▶ В процессе</button>
+        <button class="filter-btn" data-status="done">♦ Пройдено</button>
+        <button class="filter-btn" data-status="drop">✂ Дроп</button>
+        <button class="filter-btn" data-status="plan">⏳ В планах</button>
+      </div>
+      <div class="search-sort">
+        <input type="search" id="search" placeholder="Поиск игры..." />
+        <select id="sort">
+          <option value="default">По порядку</option>
+          <option value="rating">Сначала лучшие</option>
+          <option value="deaths">Больше смертей</option>
+        </select>
+      </div>
+    </section>
+
+    <main class="grid" id="grid">
+      <div class="empty">Загружаю список игр из таблицы... ♦</div>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ВСТАВЬ СЮДА ССЫЛКУ НА CSV ИЗ GOOGLE ТАБЛИЦЫ (Файл -> Поделиться -> Опубликовать в интернете -> CSV)
+    // =========================================================================
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT55Pb4mh-BjPpsPX88Yhjxr_N-eM2WAdtfsr8BsEXhCJWY5UwPbhZ9XhpnZMA7ylRpqYlNT1JWETsk/pub?gid=0&single=true&output=tsv";
+
+    // Тестовые данные (показываются только пока не вставлена ссылка на таблицу)
+    const DEMO_GAMES = [
+      {
+        title: "Resident Evil 4 Remake",
+        status: "playing",
+        rating: null,
+        deaths: 14,
+        dlc: false,
+        date: "Декабрь 2026",
+        verdict: "Идём бодро, но испанские деды с вилами не прощают.",
+        cover: "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2050650/header.jpg"
+      },
+      {
+        title: "Cyberpunk 2077: Phantom Liberty",
+        status: "done",
+        rating: 9.5,
+        deaths: 23,
+        dlc: true,
+        date: "Ноябрь 2026",
+        verdict: "Разъёбный сюжет, финал реально пробил на эмоции.",
+        cover: "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2138330/header.jpg"
+      }
+    ];
+
+    const STATUS_META = {
+      playing: { label: "▶ В процессе", cls: "status-playing" },
+      done:    { label: "♦ Пройдено",   cls: "status-done" },
+      drop:    { label: "✂ Дроп",       cls: "status-drop" },
+      plan:    { label: "⏳ В планах",  cls: "status-plan" }
+    };
+
+    let GAMES = [];
+    let currentStatus = "all";
+    let searchQuery = "";
+    let currentSort = "default";
+
+    function showNotice(text) {
+      const el = document.getElementById("notice");
+      el.textContent = text;
+      el.style.display = "block";
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Аккуратный CSV-парсер (понимает кавычки, запятые и переносы внутри вердикта)
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let cell = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            cell += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            cell += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            row.push(cell.trim());
+            cell = "";
+          } else if (ch === "\n" || ch === "\r") {
+            if (ch === "\r" && next === "\n") i++;
+            row.push(cell.trim());
+            if (row.some(c => c !== "")) rows.push(row);
+            row = [];
+            cell = "";
+          } else {
+            cell += ch;
+          }
+        }
+      }
+
+      if (cell.length > 0 || row.length > 0) {
+        row.push(cell.trim());
+        if (row.some(c => c !== "")) rows.push(row);
+      }
+
+      return rows;
+    }
+
+    function normalizeStatus(raw) {
+      const s = (raw || "").toLowerCase().trim();
+      if (s.includes("процесс") || s.includes("игра") || s === "playing") return "playing";
+      if (s.includes("пройд") || s.includes("готов") || s === "done") return "done";
+      if (s.includes("дроп") || s.includes("брос") || s === "drop") return "drop";
+      return "plan";
+    }
+
+    function parseNumber(raw) {
+      if (!raw) return null;
+      const cleaned = raw.replace(",", ".").replace(/[^\d.]/g, "");
+      if (!cleaned) return null;
+      const num = parseFloat(cleaned);
+      return Number.isFinite(num) ? num : null;
+    }
+
+    function parseBool(raw) {
+      const s = (raw || "").toLowerCase().trim();
+      return ["да", "yes", "true", "1", "+", "dlc"].includes(s);
+    }
+
+    function resolveCover(raw) {
+      const s = (raw || "").trim();
+      if (!s) return "";
+      // Если вбит просто Steam App ID (только цифры) — собираем ссылку на обложку Steam
+      if (/^\d+$/.test(s)) {
+        return `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${s}/header.jpg`;
+      }
+      return s;
+    }
+
+    function rowsToGames(rows) {
+      if (rows.length < 2) return [];
+      const headers = rows[0].map(h => h.toLowerCase().trim());
+
+      const idx = (names, fallback) => {
+        for (const n of names) {
+          const i = headers.findIndex(h => h.includes(n));
+          if (i !== -1) return i;
+        }
+        return fallback;
+      };
+
+      const iTitle   = idx(["назв", "title", "игр"], 0);
+      const iStatus  = idx(["статус", "status"], 1);
+      const iRating  = idx(["оценк", "rating", "балл"], 2);
+      const iDeaths  = idx(["смерт", "death"], 3);
+      const iDlc     = idx(["dlc", "длс"], 4);
+      const iDate    = idx(["дат", "date"], 5);
+      const iVerdict = idx(["вердикт", "отзыв", "коммент", "verdict"], 6);
+      const iCover   = idx(["обложк", "cover", "steam", "картинк"], 7);
+
+      return rows.slice(1)
+        .map(r => ({
+          title:   r[iTitle] || "",
+          status:  normalizeStatus(r[iStatus]),
+          rating:  parseNumber(r[iRating]),
+          deaths:  parseNumber(r[iDeaths]),
+          dlc:     parseBool(r[iDlc]),
+          date:    r[iDate] || "",
+          verdict: r[iVerdict] || "",
+          cover:   resolveCover(r[iCover])
+        }))
+        .filter(g => g.title !== "");
+    }
+
+    function renderStats() {
+      const done = GAMES.filter(g => g.status === "done");
+      const rated = GAMES.filter(g => typeof g.rating === "number");
+      const avg = rated.length
+        ? (rated.reduce((s, g) => s + g.rating, 0) / rated.length).toFixed(1)
+        : "—";
+      const totalDeaths = GAMES.reduce((s, g) => s + (typeof g.deaths === "number" ? g.deaths : 0), 0);
+
+      document.getElementById("stats").innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">Всего в списке</div>
+          <div class="stat-value">${GAMES.length}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Пройдено</div>
+          <div class="stat-value accent">${done.length}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Средняя оценка</div>
+          <div class="stat-value">${avg}${avg !== "—" ? " / 10" : ""}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Всего смертей</div>
+          <div class="stat-value">💀 ${totalDeaths}</div>
+        </div>
+      `;
+    }
+
+    function renderGrid() {
+      let list = GAMES.filter(g => {
+        const matchStatus = currentStatus === "all" || g.status === currentStatus;
+        const matchSearch = g.title.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchStatus && matchSearch;
+      });
+
+      if (currentSort === "rating") {
+        list = [...list].sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
+      } else if (currentSort === "deaths") {
+        list = [...list].sort((a, b) => (b.deaths ?? -1) - (a.deaths ?? -1));
+      }
+
+      const grid = document.getElementById("grid");
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty">Тут пока пусто — попробуй сменить фильтр или поиск ♦</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(g => {
+        const st = STATUS_META[g.status] || STATUS_META.plan;
+        const safeTitle = escapeHtml(g.title);
+        const coverHtml = g.cover
+          ? `<img src="${escapeHtml(g.cover)}" alt="${safeTitle}" loading="lazy" onerror="this.outerHTML='<div class=\\'cover-fallback\\'>♦</div>'">`
+          : `<div class="cover-fallback">♦</div>`;
+
+        return `
+          <article class="card">
+            <div class="cover-wrap">
+              ${coverHtml}
+              <span class="badge-status ${st.cls}">${st.label}</span>
+              ${typeof g.rating === "number" ? `<span class="badge-rating">${g.rating}/10</span>` : ""}
+            </div>
+            <div class="card-body">
+              <div class="card-title-row">
+                <h2 class="card-title">${safeTitle}</h2>
+                ${g.dlc ? `<span class="tag-dlc">DLC</span>` : ""}
+              </div>
+              <p class="verdict">${escapeHtml(g.verdict || "Без комментариев.")}</p>
+              <div class="card-meta">
+                <span>${escapeHtml(g.date)}</span>
+                <span class="deaths">${typeof g.deaths === "number" ? `💀 ${g.deaths}` : ""}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function loadGames() {
+      if (!SHEET_CSV_URL || SHEET_CSV_URL.includes("ВСТАВЬ_СЮДА")) {
+        GAMES = DEMO_GAMES;
+        showNotice("♦ Сейчас включён демо-режим. Вставь CSV-ссылку своей Google Таблицы в SHEET_CSV_URL внутри index.html.");
+        renderStats();
+        renderGrid();
+        return;
+      }
+
+      try {
+        const sep = SHEET_CSV_URL.includes("?") ? "&" : "?";
+        const resp = await fetch(`${SHEET_CSV_URL}${sep}_t=${Date.now()}`);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const csvText = await resp.text();
+        GAMES = rowsToGames(parseCSV(csvText));
+        renderStats();
+        renderGrid();
+      } catch (err) {
+        console.error(err);
+        GAMES = [];
+        renderStats();
+        document.getElementById("grid").innerHTML =
+          `<div class="empty">Не удалось загрузить таблицу — проверь, что в Google Sheets включена публикация именно в формате CSV ♦</div>`;
+      }
+    }
+
+    document.getElementById("filters").addEventListener("click", e => {
+      const btn = e.target.closest(".filter-btn");
+      if (!btn) return;
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentStatus = btn.dataset.status;
+      renderGrid();
+    });
+
+    document.getElementById("search").addEventListener("input", e => {
+      searchQuery = e.target.value.trim();
+      renderGrid();
+    });
+
+    document.getElementById("sort").addEventListener("change", e => {
+      currentSort = e.target.value;
+      renderGrid();
+    });
+
+    loadGames();
+  </script>
+</body>
+</html>
