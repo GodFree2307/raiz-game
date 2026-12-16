@@ -1,0 +1,19 @@
+name: Supabase Keep-Alive
+
+on:
+  schedule:
+    # Запуск каждые 4 дня в 12:00 UTC, чтобы бесплатный инстанс не уходил в спячку
+    - cron: '0 12 */4 * *'
+  # Ручной запуск кнопкой во вкладке Actions для проверки прямо сейчас
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase REST API
+        run: |
+          curl -sf "${{ secrets.SUPABASE_URL }}/rest/v1/games?select=id&limit=1" \
+            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
+            > /dev/null
+          echo "Supabase is alive."
