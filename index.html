@@ -292,7 +292,7 @@
 
     .card-scene {
       perspective: 1200px;
-      height: 440px;
+      height: 485px;
       cursor: pointer;
     }
 
@@ -356,11 +356,47 @@
     }
 
     .card-cover {
+      position: relative;
+      z-index: 2;
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center top;
       display: block;
       transition: transform 0.35s ease;
+    }
+
+    .card-scene:hover .card-cover { transform: scale(1.04); }
+
+    /* Режим для горизонтальных обложек (header.jpg / capsule) */
+    .card-cover-wrap.is-wide {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .card-cover-wrap.is-wide .card-cover-bg {
+      position: absolute;
+      inset: -16px;
+      background-size: cover;
+      background-position: center;
+      filter: blur(18px) brightness(0.42) saturate(1.15);
+      z-index: 1;
+    }
+
+    .card-cover-wrap.is-wide .card-cover {
+      width: 100%;
+      height: auto;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .card-badges-top {
+      z-index: 3;
     }
 
     .card-scene:hover .card-cover { transform: scale(1.04); }
@@ -844,6 +880,21 @@
         .replace(/"/g, "&quot;");
     }
 
+    window.handleCoverLoad = function(img) {
+      if (!img || !img.naturalWidth || !img.naturalHeight) return;
+      // Если картинка горизонтальная (ширина заметно больше высоты) — включаем режим с размытым фоном
+      if (img.naturalWidth > img.naturalHeight * 1.15) {
+        const wrap = img.closest(".card-cover-wrap");
+        if (wrap && !wrap.classList.contains("is-wide")) {
+          wrap.classList.add("is-wide");
+          const bg = document.createElement("div");
+          bg.className = "card-cover-bg";
+          bg.style.backgroundImage = `url("${img.src}")`;
+          wrap.prepend(bg);
+        }
+      }
+    };
+    
     async function loadGames() {
       const grid = document.getElementById("cardsGrid");
       if (!SUPABASE_URL || !SUPABASE_KEY || SUPABASE_URL.includes("ТВОЙ_ID")) {
@@ -908,7 +959,7 @@
         const userClicked = myReacts[game.id] || [];
 
         const coverHtml = game.cover_url
-          ? `<img class="card-cover" src="${escapeHtml(game.cover_url)}" alt="${escapeHtml(game.title)}" loading="lazy" onerror="this.outerHTML='<div class=\\'card-cover-fallback\\'><span>♦</span><div>${escapeHtml(game.title).replace(/'/g, "\\'")}</div></div>'" />`
+          ? `<img class="card-cover" src="${escapeHtml(game.cover_url)}" alt="${escapeHtml(game.title)}" loading="lazy" onload="handleCoverLoad(this)" onerror="this.outerHTML='<div class=\\'card-cover-fallback\\'><span>♦</span><div>${escapeHtml(game.title).replace(/'/g, "\\'")}</div></div>'" />`
           : `<div class="card-cover-fallback"><span>♦</span><div>${escapeHtml(game.title)}</div></div>`;
 
         const ratingPill = game.rating != null
