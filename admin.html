@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Админка — Колода игр Raizedow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #0a090c;
+      --bg-panel: #131117;
+      --bg-input: #0e0c12;
+      --burgundy: #4b0d1b;
+      --crimson: #e0243c;
+      --crimson-glow: rgba(224, 36, 60, 0.3);
+      --silver: #d9d4dc;
+      --silver-dim: rgba(217, 212, 220, 0.2);
+      --text-main: #f5eef0;
+      --text-muted: #9e94a3;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-obsidian);
+      background-image: radial-gradient(circle at 15% 10%, rgba(75, 13, 27, 0.3), transparent 45%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(10, 9, 12, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--silver-dim);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 900;
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-main);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand span { color: var(--crimson); }
+
+    .top-actions { display: flex; gap: 10px; align-items: center; }
+
+    .btn {
+      background: var(--bg-panel);
+      color: var(--text-main);
+      border: 1px solid var(--silver-dim);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { border-color: var(--silver); background: rgba(255,255,255,0.06); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--crimson), var(--burgundy));
+      border-color: rgba(255,255,255,0.2);
+      color: #fff;
+    }
+
+    .btn-primary:hover { box-shadow: 0 0 18px var(--crimson-glow); }
+
+    .btn-ok {
+      background: rgba(34, 197, 94, 0.15);
+      border-color: var(--ok);
+      color: #86efac;
+    }
+
+    .btn-ok:hover { background: rgba(34, 197, 94, 0.28); }
+
+    .btn-danger {
+      background: rgba(224, 36, 60, 0.12);
+      border-color: rgba(224, 36, 60, 0.45);
+      color: #ff8090;
+    }
+
+    .btn-danger:hover { background: var(--crimson); color: #fff; }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+
+    /* Экран входа */
+    .login-box {
+      max-width: 400px;
+      margin: 80px auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--silver-dim);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.6);
+    }
+
+    .login-box h1 {
+      font-size: 1.35rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .login-box p {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-bottom: 20px;
+    }
+
+    .field { margin-bottom: 14px; }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="url"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--silver-dim);
+      color: var(--text-main);
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus { border-color: var(--crimson); }
+
+    textarea { resize: vertical; min-height: 82px; }
+
+    .err-msg {
+      color: #ff7b8b;
+      font-size: 0.84rem;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
+    /* Панели админки */
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--silver-dim);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 24px;
+    }
+
+    .panel-pending {
+      border-color: var(--warn);
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.12);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--silver-dim);
+      flex-wrap: wrap;
+    }
+
+    .panel-header h2 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-row input { flex: 1; }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 24px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .checkbox-row input { width: 18px; height: 18px; accent-color: var(--crimson); }
+
+    /* Результаты авто-поиска обложек */
+    .cover-results {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .cover-option {
+      background: var(--bg-input);
+      border: 1px solid var(--silver-dim);
+      border-radius: 6px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+      text-align: center;
+    }
+
+    .cover-option:hover {
+      transform: translateY(-2px);
+      border-color: var(--crimson);
+    }
+
+    .cover-option img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cover-option div {
+      font-size: 0.72rem;
+      padding: 5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cover-preview-wrap {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .cover-preview {
+      width: 74px;
+      height: 110px;
+      border-radius: 6px;
+      border: 1px solid var(--silver-dim);
+      object-fit: cover;
+      background: var(--bg-input);
+      flex-shrink: 0;
+    }
+
+    /* Очередь заказов и таблица игр */
+    .pending-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px;
+      background: rgba(245, 158, 11, 0.06);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .game-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .game-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: var(--bg-input);
+      border: 1px solid var(--silver-dim);
+      border-radius: 8px;
+    }
+
+    .game-row-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 240px;
+      flex: 1;
+    }
+
+    .game-thumb {
+      width: 40px;
+      height: 58px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid var(--silver-dim);
+      background: #1a1520;
+      flex-shrink: 0;
+    }
+
+    .game-row-title { font-weight: 800; font-size: 0.95rem; }
+    .game-row-meta { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+
+    .game-row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1a1420;
+      border: 1px solid var(--crimson);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.65);
+      z-index: 200;
+      display: none;
+    }
+
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <a href="./" class="brand"><span>♦</span> RAIZEDOW // ADMIN</a>
+    <div class="top-actions">
+      <a href="./" class="btn">← На витрину</a>
+      <button class="btn" id="btnRefresh" style="display:none;">↻ Обновить</button>
+      <button class="btn btn-danger" id="btnLogout" style="display:none;">Выйти</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ЭКРАН ЛОГИНА -->
+    <section id="loginSection" class="login-box">
+      <h1>Вход в админку</h1>
+      <p>Авторизация через Supabase Auth. Анонимов сюда не пускает RLS.</p>
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" required autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Пароль</label>
+          <input type="password" id="loginPassword" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:11px;">Войти</button>
+        <div class="err-msg" id="loginError"></div>
+      </form>
+    </section>
+
+    <!-- ОСНОВНАЯ ПАНЕЛЬ -->
+    <section id="adminSection" style="display:none;">
+
+      <!-- ОЧЕРЕДЬ ЗАКАЗОВ С TWITCH -->
+      <div class="panel panel-pending" id="pendingPanel" style="display:none;">
+        <div class="panel-header">
+          <h2>⏳ Входящие заказы с Twitch (<span id="pendingCount">0</span>)</h2>
+        </div>
+        <div id="pendingList"></div>
+      </div>
+
+      <!-- ФОРМА ДОБАВЛЕНИЯ / РЕДАКТИРОВАНИЯ -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2 id="formTitle">➕ Добавить новую карту</h2>
+          <button class="btn" id="btnResetForm" style="display:none;">Отменить редактирование</button>
+        </div>
+
+        <form id="gameForm">
+          <input type="hidden" id="gameId" />
+
+          <div class="field">
+            <label for="fTitle">Название игры *</label>
+            <div class="input-row">
+              <input type="text" id="fTitle" required placeholder="Например: Resident Evil 4" />
+              <button type="button" class="btn btn-primary" id="btnSearchCovers">🔍 Найти обложки</button>
+            </div>
+            <div id="coverSearchStatus" style="font-size:0.8rem; color:var(--text-muted); margin-top:6px;"></div>
+            <div class="cover-results" id="coverResults"></div>
+          </div>
+
+          <div class="field cover-preview-wrap">
+            <img id="coverPreview" class="cover-preview" src="" alt="" style="display:none;" onerror="this.style.display='none'" />
+            <div style="flex:1;">
+              <label for="fCover">URL обложки (подставится сам при клике выше или вставь вручную)</label>
+              <input type="url" id="fCover" placeholder="https://..." />
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="fStatus">Масть / Статус</label>
+              <select id="fStatus">
+                <option value="playing">♦ Играю сейчас</option>
+                <option value="completed">👑 Пройдено</option>
+                <option value="planned" selected>♥ В планах</option>
+                <option value="paused">♠ На паузе</option>
+                <option value="dropped">✂ Дропнуто</option>
+                <option value="pending">⏳ В очереди (скрыто)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="fRating">Оценка (0–10, можно 8.5)</label>
+              <input type="number" id="fRating" min="0" max="10" step="0.5" placeholder="Пусто, если нет" />
+            </div>
+
+            <div class="field">
+              <label for="fDeaths">Счётчик смертей</label>
+              <input type="number" id="fDeaths" min="0" step="1" value="0" />
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="fDate">Дата прохождения</label>
+              <input type="date" id="fDate" />
+            </div>
+
+            <div class="field">
+              <label for="fReq">Заказ от (ник без @)</label>
+              <input type="text" id="fReq" placeholder="Оставь пустым, если сам" />
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="fDlc" />
+              Это DLC / Дополнение
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="fTags">Теги вайба (через запятую)</label>
+              <input type="text" id="fTags" placeholder="сюжетка, хоррор, боль" />
+            </div>
+
+            <div class="field">
+              <label for="fReview">Ссылка на пост в ТГК / клип</label>
+              <input type="url" id="fReview" placeholder="https://t.me/raizedowstream/..." />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fVerdict">Вердикт / Комментарий (на рубашке карты)</label>
+            <textarea id="fVerdict" placeholder="Честный отзыв или причина дропа..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="btnSubmit" style="padding:11px 22px;">Сохранить карту</button>
+        </form>
+      </div>
+
+      <!-- СПИСОК ВСЕХ ИГР -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>📚 Все карты в базе (<span id="gamesCount">0</span>)</h2>
+          <input type="search" id="adminSearch" placeholder="Фильтр по названию..." style="max-width:260px;" />
+        </div>
+        <div class="game-list" id="adminGamesList"></div>
+      </div>
+
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./config.js"></script>
+  <script>
+    const { SUPABASE_URL, SUPABASE_KEY } = window.RAIZE_CONFIG || {};
+    const TOKEN_STORAGE_KEY = "raize_admin_token_v1";
+
+    const SUIT_LABELS = {
+      playing:   "♦ Играю сейчас",
+      completed: "👑 Пройдено",
+      planned:   "♥ В планах",
+      paused:    "♠ На паузе",
+      dropped:   "✂ Дропнуто",
+      pending:   "⏳ В очереди"
+    };
+
+    let accessToken = localStorage.getItem(TOKEN_STORAGE_KEY) || "";
+    let allGames = [];
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function authHeaders(extra = {}) {
+      return {
+        "apikey": SUPABASE_KEY,
+        "Authorization": `Bearer ${accessToken}`,
+        ...extra
+      };
+    }
+
+    function setLoggedIn(isLoggedIn) {
+      document.getElementById("loginSection").style.display = isLoggedIn ? "none" : "block";
+      document.getElementById("adminSection").style.display = isLoggedIn ? "block" : "none";
+      document.getElementById("btnLogout").style.display = isLoggedIn ? "inline-flex" : "none";
+      document.getElementById("btnRefresh").style.display = isLoggedIn ? "inline-flex" : "none";
+    }
+
+    // Авторизация
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("loginError");
+      errEl.textContent = "Проверяю доступ...";
+
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.access_token) {
+          throw new Error(data.error_description || data.msg || "Неверный email или пароль");
+        }
+
+        accessToken = data.access_token;
+        localStorage.setItem(TOKEN_STORAGE_KEY, accessToken);
+        errEl.textContent = "";
+        setLoggedIn(true);
+        await loadAdminGames();
+        showToast("Доступ открыт.");
+      } catch (err) {
+        errEl.textContent = err.message;
+      }
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", () => {
+      accessToken = "";
+      localStorage.removeItem(TOKEN_STORAGE_KEY);
+      setLoggedIn(false);
+    });
+
+    document.getElementById("btnRefresh").addEventListener("click", loadAdminGames);
+
+    // Загрузка всех игр (включая pending)
+    async function loadAdminGames() {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/games?select=*&order=created_at.desc`, {
+          headers: authHeaders()
+        });
+
+        if (res.status === 401) {
+          accessToken = "";
+          localStorage.removeItem(TOKEN_STORAGE_KEY);
+          setLoggedIn(false);
+          document.getElementById("loginError").textContent = "Сессия истекла, войди заново.";
+          return;
+        }
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        allGames = await res.json();
+        renderPending();
+        renderAdminList();
+      } catch (err) {
+        showToast("Ошибка загрузки: " + err.message);
+      }
+    }
+
+    function renderPending() {
+      const pending = allGames.filter(g => g.status === "pending");
+      const panel = document.getElementById("pendingPanel");
+      document.getElementById("pendingCount").textContent = pending.length;
+
+      if (!pending.length) {
+        panel.style.display = "none";
+        return;
+      }
+
+      panel.style.display = "block";
+      document.getElementById("pendingList").innerHTML = pending.map(g => `
+        <div class="pending-item">
+          <div>
+            <strong>${escapeHtml(g.title)}</strong>
+            <div style="font-size:0.8rem; color:var(--text-muted);">
+              Заказ от <b>@${escapeHtml(g.requested_by || "зритель")}</b>
+            </div>
+          </div>
+          <div class="game-row-actions">
+            <button class="btn btn-ok" onclick="approveQuick('${g.id}')">✔ В планы сразу</button>
+            <button class="btn" onclick="editGame('${g.id}', true)">🔍 Подобрать обложку</button>
+            <button class="btn btn-danger" onclick="deleteGame('${g.id}')">✖ Удалить</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderAdminList() {
+      const q = document.getElementById("adminSearch").value.trim().toLowerCase();
+      const list = allGames.filter(g => g.status !== "pending" && (!q || g.title.toLowerCase().includes(q)));
+      document.getElementById("gamesCount").textContent = list.length;
+
+      document.getElementById("adminGamesList").innerHTML = list.map(g => `
+        <div class="game-row">
+          <div class="game-row-left">
+            ${g.cover_url
+              ? `<img class="game-thumb" src="${escapeHtml(g.cover_url)}" alt="" />`
+              : `<div class="game-thumb" style="display:flex;align-items:center;justify-content:center;color:var(--crimson);">♦</div>`}
+            <div>
+              <div class="game-row-title">${escapeHtml(g.title)} ${g.is_dlc ? '<span style="color:var(--crimson);font-size:0.75rem;">[DLC]</span>' : ''}</div>
+              <div class="game-row-meta">
+                ${SUIT_LABELS[g.status] || g.status}
+                ${g.rating != null ? ` • ★ ${g.rating}/10` : ""}
+                ${g.deaths > 0 ? ` • 💀 ${g.deaths}` : ""}
+                ${g.requested_by ? ` • Заказ: @${escapeHtml(g.requested_by)}` : ""}
+              </div>
+            </div>
+          </div>
+          <div class="game-row-actions">
+            <button class="btn" onclick="editGame('${g.id}', false)">✎ Править</button>
+            <button class="btn btn-danger" onclick="deleteGame('${g.id}')">🗑</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("adminSearch").addEventListener("input", renderAdminList);
+
+    // Авто-поиск вертикальных обложек Steam (через открытый CheapShark API без ключей и CORS)
+    document.getElementById("btnSearchCovers").addEventListener("click", async () => {
+      const query = document.getElementById("fTitle").value.trim();
+      const statusEl = document.getElementById("coverSearchStatus");
+      const resultsEl = document.getElementById("coverResults");
+
+      if (!query) {
+        statusEl.textContent = "Сначала впиши название игры.";
+        return;
+      }
+
+      statusEl.textContent = "Ищу постеры в Steam...";
+      resultsEl.innerHTML = "";
+
+      try {
+        const res = await fetch(`https://www.cheapshark.com/api/1.0/games?title=${encodeURIComponent(query)}&limit=8`);
+        if (!res.ok) throw new Error("API недоступен");
+        const items = await res.json();
+
+        const valid = items.filter(i => i.steamAppID || i.thumb).slice(0, 6);
+        if (!valid.length) {
+          statusEl.textContent = "Ничего не нашлось. Вставь прямую ссылку на картинку в поле ниже вручную.";
+          return;
+        }
+
+        statusEl.textContent = "Кликни на нужную обложку — ссылка подставится сама:";
+        resultsEl.innerHTML = valid.map(item => {
+          const poster = item.steamAppID
+            ? `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${item.steamAppID}/library_600x900.jpg`
+            : item.thumb;
+          return `
+            <div class="cover-option" onclick="pickCover('${escapeHtml(poster)}', '${escapeHtml(item.external).replace(/'/g, "\\'")}')">
+              <img src="${escapeHtml(poster)}" alt="${escapeHtml(item.external)}" onerror="this.src='${escapeHtml(item.thumb)}'" />
+              <div title="${escapeHtml(item.external)}">${escapeHtml(item.external)}</div>
+            </div>
+          `;
+        }).join("");
+      } catch (err) {
+        statusEl.textContent = "Ошибка поиска: " + err.message;
+      }
+    });
+
+    window.pickCover = function(url, title) {
+      document.getElementById("fCover").value = url;
+      updateCoverPreview(url);
+      document.getElementById("coverResults").innerHTML = "";
+      document.getElementById("coverSearchStatus").textContent = "Обложка выбрана.";
+    };
+
+    function updateCoverPreview(url) {
+      const img = document.getElementById("coverPreview");
+      if (url) {
+        img.src = url;
+        img.style.display = "block";
+      } else {
+        img.style.display = "none";
+      }
+    }
+
+    document.getElementById("fCover").addEventListener("input", (e) => updateCoverPreview(e.target.value.trim()));
+
+    // Сохранение (Create / Update)
+    document.getElementById("gameForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("gameId").value.trim();
+
+      const tagsRaw = document.getElementById("fTags").value.trim();
+      const tags = tagsRaw ? tagsRaw.split(",").map(t => t.trim()).filter(Boolean) : [];
+      const ratingVal = document.getElementById("fRating").value.trim();
+
+      const payload = {
+        title: document.getElementById("fTitle").value.trim(),
+        cover_url: document.getElementById("fCover").value.trim() || null,
+        status: document.getElementById("fStatus").value,
+        rating: ratingVal !== "" ? Number(ratingVal) : null,
+        deaths: Math.max(0, parseInt(document.getElementById("fDeaths").value, 10) || 0),
+        completed_at: document.getElementById("fDate").value || null,
+        requested_by: document.getElementById("fReq").value.trim().replace(/^@/, "") || null,
+        is_dlc: document.getElementById("fDlc").checked,
+        tags,
+        review_url: document.getElementById("fReview").value.trim() || null,
+        verdict: document.getElementById("fVerdict").value.trim() || null
+      };
+
+      try {
+        const url = id
+          ? `${SUPABASE_URL}/rest/v1/games?id=eq.${id}`
+          : `${SUPABASE_URL}/rest/v1/games`;
+        const method = id ? "PATCH" : "POST";
+
+        const res = await fetch(url, {
+          method,
+          headers: authHeaders({ "Content-Type": "application/json", "Prefer": "return=minimal" }),
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        resetForm();
+        await loadAdminGames();
+        showToast(id ? "Карта обновлена." : "Карта добавлена в колоду.");
+      } catch (err) {
+        showToast("Ошибка сохранения: " + err.message);
+      }
+    });
+
+    window.editGame = function(id, fromPending) {
+      const g = allGames.find(x => x.id === id);
+      if (!g) return;
+
+      document.getElementById("gameId").value = g.id;
+      document.getElementById("fTitle").value = g.title || "";
+      document.getElementById("fCover").value = g.cover_url || "";
+      updateCoverPreview(g.cover_url || "");
+      document.getElementById("fStatus").value = fromPending ? "planned" : (g.status || "planned");
+      document.getElementById("fRating").value = g.rating != null ? g.rating : "";
+      document.getElementById("fDeaths").value = g.deaths || 0;
+      document.getElementById("fDate").value = g.completed_at || "";
+      document.getElementById("fReq").value = g.requested_by || "";
+      document.getElementById("fDlc").checked = !!g.is_dlc;
+      document.getElementById("fTags").value = (g.tags || []).join(", ");
+      document.getElementById("fReview").value = g.review_url || "";
+      document.getElementById("fVerdict").value = g.verdict || "";
+
+      document.getElementById("formTitle").textContent = fromPending
+        ? `⏳ Одобрение заказа: ${g.title}`
+        : `✎ Редактирование: ${g.title}`;
+      document.getElementById("btnResetForm").style.display = "inline-flex";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      if (fromPending) {
+        document.getElementById("btnSearchCovers").click();
+      }
+    };
+
+    window.approveQuick = async function(id) {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/games?id=eq.${id}`, {
+          method: "PATCH",
+          headers: authHeaders({ "Content-Type": "application/json", "Prefer": "return=minimal" }),
+          body: JSON.stringify({ status: "planned" })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        await loadAdminGames();
+        showToast("Заказ одобрен и отправлен в «В планах».");
+      } catch (err) {
+        showToast("Ошибка: " + err.message);
+      }
+    };
+
+    window.deleteGame = async function(id) {
+      if (!confirm("Точно удалить эту карту из базы?")) return;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/games?id=eq.${id}`, {
+          method: "DELETE",
+          headers: authHeaders()
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        await loadAdminGames();
+        showToast("Карта удалена.");
+      } catch (err) {
+        showToast("Ошибка удаления: " + err.message);
+      }
+    };
+
+    function resetForm() {
+      document.getElementById("gameForm").reset();
+      document.getElementById("gameId").value = "";
+      document.getElementById("fDeaths").value = "0";
+      document.getElementById("coverResults").innerHTML = "";
+      document.getElementById("coverSearchStatus").textContent = "";
+      updateCoverPreview("");
+      document.getElementById("formTitle").textContent = "➕ Добавить новую карту";
+      document.getElementById("btnResetForm").style.display = "none";
+    }
+
+    document.getElementById("btnResetForm").addEventListener("click", resetForm);
+
+    // Инициализация
+    if (accessToken) {
+      setLoggedIn(true);
+      loadAdminGames();
+    } else {
+      setLoggedIn(false);
+    }
+  </script>
+</body>
+</html>
