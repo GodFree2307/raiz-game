@@ -1208,10 +1208,19 @@
       width: 170px;
       height: 250px;
       object-fit: cover;
+      object-position: center top;
       border-radius: 8px;
       border: 1px solid var(--silver-dim);
       margin: 0 auto 14px;
       display: block;
+    }
+
+    .modal-poster.is-wide {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      max-height: 200px;
+      object-fit: contain;
     }
 
     .modal-title { font-size: 1.32rem; font-weight: 900; margin-bottom: 8px; }
@@ -2096,8 +2105,10 @@
         }
 
         if (pick.cover_url) {
+          posterEl.classList.remove("is-wide");
           posterEl.src = pick.cover_url;
           posterEl.style.display = "block";
+          if (posterEl.complete && posterEl.naturalWidth) syncModalPosterRatio();
         } else {
           posterEl.style.display = "none";
         }
@@ -2108,7 +2119,16 @@
       drawModal.classList.add("open");
     }
 
-    document.getElementById("modalPoster").addEventListener("error", (e) => {
+    const modalPosterEl = document.getElementById("modalPoster");
+    function syncModalPosterRatio() {
+      if (!modalPosterEl.naturalWidth || !modalPosterEl.naturalHeight) return;
+      modalPosterEl.classList.toggle(
+        "is-wide",
+        modalPosterEl.naturalWidth > modalPosterEl.naturalHeight * 1.15
+      );
+    }
+    modalPosterEl.addEventListener("load", syncModalPosterRatio);
+    modalPosterEl.addEventListener("error", (e) => {
       e.target.style.display = "none";
     });
 
