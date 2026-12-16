@@ -724,9 +724,16 @@
           const poster = item.steamAppID
             ? `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${item.steamAppID}/library_600x900.jpg`
             : item.thumb;
+          const headerFallback = item.steamAppID
+            ? `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${item.steamAppID}/header.jpg`
+            : item.thumb;
           return `
-            <div class="cover-option" onclick="pickCover('${escapeHtml(poster)}', '${escapeHtml(item.external).replace(/'/g, "\\'")}')">
-              <img src="${escapeHtml(poster)}" alt="${escapeHtml(item.external)}" onerror="this.src='${escapeHtml(item.thumb)}'" />
+            <div class="cover-option" onclick="pickCover(this.querySelector('img').src)">
+              <img src="${escapeHtml(poster)}"
+                   alt="${escapeHtml(item.external)}"
+                   data-fallback1="${escapeHtml(headerFallback)}"
+                   data-fallback2="${escapeHtml(item.thumb)}"
+                   onerror="if(!this.dataset.step){this.dataset.step='1';this.src=this.dataset.fallback1;}else if(this.dataset.step==='1'){this.dataset.step='2';this.src=this.dataset.fallback2;}" />
               <div title="${escapeHtml(item.external)}">${escapeHtml(item.external)}</div>
             </div>
           `;
