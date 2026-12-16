@@ -1,4 +1,504 @@
-<script>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Админка — Игры Raizedow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #0a090c;
+      --bg-panel: #131117;
+      --bg-input: #0e0c12;
+      --burgundy: #4b0d1b;
+      --crimson: #e0243c;
+      --crimson-glow: rgba(224, 36, 60, 0.3);
+      --silver: #d9d4dc;
+      --silver-dim: rgba(217, 212, 220, 0.2);
+      --text-main: #f5eef0;
+      --text-muted: #9e94a3;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-obsidian);
+      background-image: radial-gradient(circle at 15% 10%, rgba(75, 13, 27, 0.3), transparent 45%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(10, 9, 12, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--silver-dim);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 900;
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-main);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand span { color: var(--crimson); }
+
+    .top-actions { display: flex; gap: 10px; align-items: center; }
+
+    .btn {
+      background: var(--bg-panel);
+      color: var(--text-main);
+      border: 1px solid var(--silver-dim);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { border-color: var(--silver); background: rgba(255,255,255,0.06); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--crimson), var(--burgundy));
+      border-color: rgba(255,255,255,0.2);
+      color: #fff;
+    }
+
+    .btn-primary:hover { box-shadow: 0 0 18px var(--crimson-glow); }
+
+    .btn-ok {
+      background: rgba(34, 197, 94, 0.15);
+      border-color: var(--ok);
+      color: #86efac;
+    }
+
+    .btn-ok:hover { background: rgba(34, 197, 94, 0.28); }
+
+    .btn-danger {
+      background: rgba(224, 36, 60, 0.12);
+      border-color: rgba(224, 36, 60, 0.45);
+      color: #ff8090;
+    }
+
+    .btn-danger:hover { background: var(--crimson); color: #fff; }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+
+    /* Экран входа */
+    .login-box {
+      max-width: 400px;
+      margin: 80px auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--silver-dim);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.6);
+    }
+
+    .login-box h1 {
+      font-size: 1.35rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .login-box p {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-bottom: 20px;
+    }
+
+    .field { margin-bottom: 14px; }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="url"],
+    input[type="date"],
+    input[type="search"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--silver-dim);
+      color: var(--text-main);
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus { border-color: var(--crimson); }
+    textarea { resize: vertical; min-height: 82px; }
+
+    .err-msg {
+      color: #ff7b8b;
+      font-size: 0.84rem;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
+    /* Панели админки */
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--silver-dim);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 24px;
+    }
+
+    .panel-pending {
+      border-color: var(--warn);
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.12);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--silver-dim);
+      flex-wrap: wrap;
+    }
+
+    .panel-header h2 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+    @media (max-width: 720px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .input-row { display: flex; gap: 8px; }
+    .input-row input { flex: 1; }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 24px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .checkbox-row input { width: 18px; height: 18px; accent-color: var(--crimson); }
+
+    /* Результаты авто-поиска обложек */
+    .cover-results {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .cover-option {
+      background: var(--bg-input);
+      border: 1px solid var(--silver-dim);
+      border-radius: 6px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+      text-align: center;
+    }
+
+    .cover-option:hover { transform: translateY(-2px); border-color: var(--crimson); }
+
+    .cover-option img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cover-option div {
+      font-size: 0.72rem;
+      padding: 5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cover-preview-wrap { display: flex; gap: 14px; align-items: flex-start; }
+
+    .cover-preview {
+      width: 74px;
+      height: 110px;
+      border-radius: 6px;
+      border: 1px solid var(--silver-dim);
+      object-fit: cover;
+      background: var(--bg-input);
+      flex-shrink: 0;
+    }
+
+    /* Очередь заказов и список игр */
+    .pending-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px;
+      background: rgba(245, 158, 11, 0.06);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .game-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .game-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: var(--bg-input);
+      border: 1px solid var(--silver-dim);
+      border-radius: 8px;
+    }
+
+    .game-row-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 240px;
+      flex: 1;
+    }
+
+    .game-thumb {
+      width: 40px;
+      height: 58px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid var(--silver-dim);
+      background: #1a1520;
+      flex-shrink: 0;
+    }
+
+    .game-row-title { font-weight: 800; font-size: 0.95rem; }
+    .game-row-meta { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+    .game-row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1a1420;
+      border: 1px solid var(--crimson);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.65);
+      z-index: 200;
+      display: none;
+    }
+
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <a href="./" class="brand"><span>♦</span> RAIZEDOW // ADMIN</a>
+    <div class="top-actions">
+      <a href="./" class="btn">← На сайт</a>
+      <button class="btn" id="btnRefresh" style="display:none;">↻ Обновить</button>
+      <button class="btn btn-danger" id="btnLogout" style="display:none;">Выйти</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ЭКРАН ЛОГИНА -->
+    <section id="loginSection" class="login-box">
+      <h1>Вход в админку</h1>
+      <p>Авторизация через Supabase Auth. Сессия сохраняется на устройстве автоматически.</p>
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" required autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Пароль</label>
+          <input type="password" id="loginPassword" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:11px;">Войти</button>
+        <div class="err-msg" id="loginError"></div>
+      </form>
+    </section>
+
+    <!-- ОСНОВНАЯ ПАНЕЛЬ -->
+    <section id="adminSection" style="display:none;">
+
+      <!-- ОЧЕРЕДЬ ЗАКАЗОВ С TWITCH -->
+      <div class="panel panel-pending" id="pendingPanel" style="display:none;">
+        <div class="panel-header">
+          <h2>⏳ Входящие заказы с Twitch (<span id="pendingCount">0</span>)</h2>
+        </div>
+        <div id="pendingList"></div>
+      </div>
+
+      <!-- ФОРМА ДОБАВЛЕНИЯ / РЕДАКТИРОВАНИЯ -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2 id="formTitle">➕ Добавить новую карту</h2>
+          <button class="btn" id="btnResetForm" style="display:none;">Отменить редактирование</button>
+        </div>
+
+        <form id="gameForm">
+          <input type="hidden" id="gameId" />
+
+          <div class="field">
+            <label for="fTitle">Название игры *</label>
+            <div class="input-row">
+              <input type="text" id="fTitle" required placeholder="Например: Resident Evil 4" />
+              <button type="button" class="btn btn-primary" id="btnSearchCovers">🔍 Найти обложки</button>
+            </div>
+            <div id="coverSearchStatus" style="font-size:0.8rem; color:var(--text-muted); margin-top:6px;"></div>
+            <div class="cover-results" id="coverResults"></div>
+          </div>
+
+          <div class="field cover-preview-wrap">
+            <img id="coverPreview" class="cover-preview" src="" alt="" style="display:none;" onerror="this.style.display='none'" />
+            <div style="flex:1;">
+              <label for="fCover">URL обложки (подставится сам при клике выше или вставь вручную)</label>
+              <input type="url" id="fCover" placeholder="https://..." />
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="fStatus">Масть / Статус</label>
+              <select id="fStatus">
+                <option value="playing">♦ Играю сейчас</option>
+                <option value="completed">👑 Пройдено</option>
+                <option value="planned" selected>♥ В планах</option>
+                <option value="paused">♠ На паузе</option>
+                <option value="dropped">✂ Дропнуто</option>
+                <option value="pending">⏳ В очереди (скрыто)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="fRating">Оценка (0–10, можно 8.5)</label>
+              <input type="number" id="fRating" min="0" max="10" step="0.5" placeholder="Пусто, если нет" />
+            </div>
+
+            <div class="field">
+              <label for="fDeaths">Счётчик смертей</label>
+              <input type="number" id="fDeaths" min="0" step="1" value="0" />
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="fDate">Дата прохождения</label>
+              <input type="date" id="fDate" />
+            </div>
+
+            <div class="field">
+              <label for="fReq">Заказ от (ник без @)</label>
+              <input type="text" id="fReq" placeholder="Оставь пустым, если сам" />
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="fDlc" />
+              Это DLC / Дополнение
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="fTags">Теги вайба (через запятую)</label>
+              <input type="text" id="fTags" placeholder="сюжетка, хоррор, боль" />
+            </div>
+
+            <div class="field">
+              <label for="fReview">Ссылка на пост в ТГК / клип</label>
+              <input type="url" id="fReview" placeholder="https://t.me/raizedowstream/..." />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fVerdict">Вердикт / Комментарий (на рубашке карты)</label>
+            <textarea id="fVerdict" placeholder="Честный отзыв или причина дропа..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="btnSubmit" style="padding:11px 22px;">Сохранить карту</button>
+        </form>
+      </div>
+
+      <!-- СПИСОК ВСЕХ ИГР -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>📚 Все карты в базе (<span id="gamesCount">0</span>)</h2>
+          <input type="search" id="adminSearch" placeholder="Фильтр по названию..." style="max-width:260px;" />
+        </div>
+        <div class="game-list" id="adminGamesList"></div>
+      </div>
+
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./config.js"></script>
+  <script>
     const { SUPABASE_URL, SUPABASE_KEY } = window.RAIZE_CONFIG || {};
     const SESSION_KEY = "raize_admin_session_v2";
 
@@ -339,7 +839,6 @@
     }
     document.getElementById("btnResetForm").addEventListener("click", resetForm);
 
-    // Авто-восстановление сессии при открытии вкладки
     (async function init() {
       if (session && (session.access_token || session.refresh_token)) {
         const ok = await refreshSessionIfNeeded(false);
@@ -352,3 +851,5 @@
       setLoggedIn(false);
     })();
   </script>
+</body>
+</html>
