@@ -7,12 +7,8 @@ export const SUIT_META = {
 };
 
 export const SUIT_LABELS = {
-  playing:   "♦ Играю сейчас",
-  completed: "👑 Пройдено",
-  planned:   "♥ В планах",
-  paused:    "♠ На паузе",
-  dropped:   "✂ Дропнуто",
-  pending:   "⏳ В очереди"
+  ...Object.fromEntries(Object.entries(SUIT_META).map(([k, v]) => [k, v.label])),
+  pending: "⏳ В очереди"
 };
 
 export function getConfig() {

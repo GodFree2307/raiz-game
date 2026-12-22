@@ -131,7 +131,7 @@ button:active, .social-pill:active, .btn-top-draw:active, .nav-tab:active { tran
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ЧИСТЫЙ РАЗДЕЛИТЕЛЬ БЕЗ ЧЁРНОГО ПРЯМОУГОЛЬНИКА */
+/* РАЗДЕЛИТЕЛЬ */
 .clean-divider {
   display: flex;
   align-items: center;
@@ -608,7 +608,7 @@ button:active, .social-pill:active, .btn-top-draw:active, .nav-tab:active { tran
 .card-cover-fallback { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 20px; text-align: center; color: var(--silver); opacity: 0.75; }
 .card-cover-fallback span { font-size: 2.6rem; color: var(--crimson); }
 
-/* Широкие обложки (без !important — за счёт специфичности и порядка в каскаде) */
+/* Широкие обложки */
 .card-cover-wrap.is-wide,
 .now-thumb-wrap.is-wide,
 .spotlight-cover-wrap.is-wide,
@@ -878,6 +878,18 @@ button.tag-chip:hover {
 .btn-secondary { background: rgba(255, 255, 255, 0.06); color: var(--text-main); border: 1px solid var(--silver-dim); padding: 10px 16px; border-radius: 999px; font-family: inherit; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
 .btn-secondary:hover { border-color: var(--silver); background: rgba(255, 255, 255, 0.1); }
 
+.btn-top-draw-sm { padding: 6px 12px; font-size: 0.75rem; }
+.btn-draw-sm { padding: 10px 18px; font-size: 0.85rem; }
+.btn-secondary-sm { padding: 7px 14px; font-size: 0.8rem; }
+.btn-vote-draw { padding: 8px 16px; }
+.section-title-sm { font-size: 1.18rem; }
+.spotlight-cover-wrap .thumb-fallback { font-size: 1.8rem; }
+.spotlight-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.now-thumb-wrap .thumb-fallback { font-size: 1.5rem; }
+.vote-status-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.muted-note { color: var(--text-muted); font-size: 0.88rem; }
+.footer-brand { color: var(--text-main); }
+
 @media (max-width: 920px) {
   .hero, .vote-panel, .portal-grid { grid-template-columns: minmax(0, 1fr); }
   .kpi-grid { grid-template-columns: repeat(2, 1fr); }
@@ -888,20 +900,17 @@ button.tag-chip:hover {
   .topbar { position: static; padding: 10px 14px; }
   .topbar-inner { gap: 10px; }
   .topbar .btn-twitch,
-  .topbar .btn-tg {
-    font-size: 0;
-    gap: 0;
-    padding: 8px 10px;
-  }
+  .topbar .btn-tg { display: none; }
   .vote-panel { padding: 14px; }
   .vote-row { gap: 8px; padding: 8px; }
   .controls { align-items: stretch; flex-direction: column; }
   .controls-right { width: 100%; flex-direction: column; align-items: stretch; }
   .sort-select,
   .search-input { width: 100%; min-width: 0; }
-  .toast { right: 16px; left: 16px; text-align: center; }
 }
 @media (max-width: 520px) {
   .card-scene,
   .skeleton-card { height: 440px; }
 }
+
+[hidden] { display: none; }

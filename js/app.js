@@ -92,7 +92,7 @@ function syncFromHash() {
       pendingScrollToNow = true;
     } else {
       const nowEl = document.getElementById("now-playing");
-      if (nowEl && nowEl.style.display !== "none") {
+      if (nowEl && !nowEl.hidden) {
         requestAnimationFrame(() => smoothScrollToEl(nowEl));
       }
     }
@@ -280,7 +280,7 @@ async function loadGames({ showSkeleton = false } = {}) {
     } else if (pendingScrollToNow) {
       pendingScrollToNow = false;
       const nowEl = document.getElementById("now-playing");
-      if (nowEl && nowEl.style.display !== "none") {
+      if (nowEl && !nowEl.hidden) {
         requestAnimationFrame(() => smoothScrollToEl(nowEl));
       }
     }
@@ -326,7 +326,7 @@ function renderStatsAndSpotlight() {
   const spotBody = document.getElementById("spotBody");
   if (!spot) {
     spotBody.removeAttribute("data-jump-id");
-    spotBody.innerHTML = `<div style="color:var(--text-muted);">Игр в базе пока нет.</div>`;
+    spotBody.innerHTML = `<div class="muted-note">Игр в базе пока нет.</div>`;
     return;
   }
 
@@ -340,7 +340,7 @@ function renderStatsAndSpotlight() {
   const spotCover = safeHttpUrl(spot.cover_url);
   const coverHtml = spotCover
     ? `<div class="spotlight-cover-wrap"><img class="spotlight-cover" src="${esc(spotCover)}" alt="${esc(spot.title)}" data-cover-mode="thumb" data-fallback-symbol="♦" /></div>`
-    : `<div class="spotlight-cover-wrap"><div class="thumb-fallback" style="font-size:1.8rem;">♦</div></div>`;
+    : `<div class="spotlight-cover-wrap"><div class="thumb-fallback">♦</div></div>`;
 
   spotBody.dataset.jumpId = String(spot.id);
   spotBody.innerHTML = `
@@ -348,7 +348,7 @@ function renderStatsAndSpotlight() {
     <div class="spotlight-meta">
       <div class="spotlight-title">${esc(spot.title)}</div>
       <div class="spotlight-note">${spot.verdict ? esc(spot.verdict) : (spot.requested_by ? "Заказ от @" + esc(spot.requested_by) : "Кликни, чтобы посмотреть карточку и реакции.")}</div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <div class="spotlight-tags">
         ${(spot.tags || []).slice(0, 3).map(renderTagChip).join("")}
       </div>
     </div>
@@ -363,18 +363,18 @@ function renderNowPlaying() {
   const playing = allGames.filter(g => g.status === "playing");
 
   if (!playing.length) {
-    sec.style.display = "none";
-    btnGoNow.style.display = "none";
+    sec.hidden = true;
+    btnGoNow.hidden = true;
     return;
   }
-  sec.style.display = "block";
-  btnGoNow.style.display = "inline-flex";
+  sec.hidden = false;
+  btnGoNow.hidden = false;
 
   grid.innerHTML = playing.map(g => {
     const cover = safeHttpUrl(g.cover_url);
     const thumb = cover
       ? `<div class="now-thumb-wrap"><img class="now-thumb" src="${esc(cover)}" alt="${esc(g.title)}" data-cover-mode="thumb" data-fallback-symbol="♦" /></div>`
-      : `<div class="now-thumb-wrap"><div class="thumb-fallback" style="font-size:1.5rem;">♦</div></div>`;
+      : `<div class="now-thumb-wrap"><div class="thumb-fallback">♦</div></div>`;
     const tags = (g.tags && g.tags.length) ? g.tags.slice(0, 2).map(t => "#" + t).join(" ") : "—";
     return `
       <article class="now-card" data-jump-id="${esc(g.id)}" tabindex="0" role="button">
@@ -419,7 +419,7 @@ function renderVoting() {
   totalEl.textContent = planned.reduce((s, g) => s + (Number(g.votes) || 0), 0);
 
   if (!planned.length) {
-    board.innerHTML = `<div style="color:var(--text-muted); font-size:0.88rem;">В «В планах» пока нет игр для голосования.</div>`;
+    board.innerHTML = `<div class="muted-note">В «В планах» пока нет игр для голосования.</div>`;
     candGrid.innerHTML = `<div class="state-box">Список кандидатов пуст.</div>`;
   } else {
     const sorted = [...planned].sort((a, b) => (Number(b.votes) || 0) - (Number(a.votes) || 0));
@@ -467,13 +467,13 @@ function renderVoting() {
     kicker.textContent = "ТВОЙ ГОЛОС УЧТЁН ★";
     text.innerHTML = `Ты проголосовал за <strong>${esc(myGame.title)}</strong>. Можешь кликнуть по любой другой игре, чтобы переголосовать.`;
     btns.innerHTML = `
-      <button type="button" class="btn-secondary" data-vote-id="${esc(myGame.id)}" style="padding:7px 14px; font-size:0.8rem;">Снять голос</button>
-      <button type="button" class="btn-top-draw" data-jump-id="${esc(myGame.id)}" style="padding:7px 14px;">Открыть карту</button>
+      <button type="button" class="btn-secondary btn-secondary-sm" data-vote-id="${esc(myGame.id)}">Снять голос</button>
+      <button type="button" class="btn-top-draw" data-jump-id="${esc(myGame.id)}">Открыть карту</button>
     `;
   } else {
     kicker.textContent = "ТЫ ЕЩЁ НЕ ГОЛОСОВАЛ";
     text.innerHTML = `Нажми <strong>★</strong> у любой игры в топе слева или в списке кандидатов ниже.`;
-    btns.innerHTML = `<button type="button" class="btn-top-draw" id="btnDrawFromVote" style="padding:8px 16px;">♦ Тянуть случайно</button>`;
+    btns.innerHTML = `<button type="button" class="btn-top-draw btn-vote-draw" id="btnDrawFromVote">♦ Тянуть случайно</button>`;
   }
 }
 
@@ -831,11 +831,11 @@ function syncModalRatio() {
 }
 modalPoster.addEventListener("load", () => {
   if (!modalPoster.getAttribute("src")) return;
-  modalPoster.style.display = "block";
+  modalPoster.hidden = false;
   syncModalRatio();
 });
 modalPoster.addEventListener("error", () => {
-  modalPoster.style.display = "none";
+  modalPoster.hidden = true;
   modalPoster.removeAttribute("src");
 });
 
@@ -869,8 +869,8 @@ function drawCard() {
   const jumpBtn = document.getElementById("btnJumpCard");
 
   tagsEl.innerHTML = "";
-  jumpBtn.style.display = "none";
-  modalPoster.style.display = "none";
+  jumpBtn.hidden = true;
+  modalPoster.hidden = true;
   modalPoster.classList.remove("is-wide");
   modalPoster.removeAttribute("src");
   modalPoster.alt = "";
@@ -900,11 +900,11 @@ function drawCard() {
       modalPoster.alt = pick.title || "";
       modalPoster.src = cover;
       if (modalPoster.complete && modalPoster.naturalWidth) {
-        modalPoster.style.display = "block";
+        modalPoster.hidden = false;
         syncModalRatio();
       }
     }
-    jumpBtn.style.display = "inline-block";
+    jumpBtn.hidden = false;
   }
   openDrawModal();
 }

@@ -19,8 +19,8 @@
     <a href="./" class="brand"><span>♦</span> RAIZEDOW // ADMIN</a>
     <div class="top-actions">
       <a href="./" class="btn">← На сайт</a>
-      <button class="btn" id="btnRefresh" style="display:none;">↻ Обновить</button>
-      <button class="btn btn-danger" id="btnLogout" style="display:none;">Выйти</button>
+      <button class="btn" id="btnRefresh" hidden>↻ Обновить</button>
+      <button class="btn btn-danger" id="btnLogout" hidden>Выйти</button>
     </div>
   </header>
 
@@ -38,13 +38,13 @@
           <label for="loginPassword">Пароль</label>
           <input type="password" id="loginPassword" required autocomplete="current-password" />
         </div>
-        <button type="submit" class="btn btn-primary" id="btnLogin" style="width:100%; justify-content:center; padding:11px;">Войти</button>
+        <button type="submit" class="btn btn-primary btn-block" id="btnLogin">Войти</button>
         <div class="err-msg" id="loginError"></div>
       </form>
     </section>
 
     <!-- ОСНОВНАЯ ПАНЕЛЬ -->
-    <section id="adminSection" style="display:none;">
+    <section id="adminSection" hidden>
 
       <!-- СВОДКА И БЫСТРЫЕ ДЕЙСТВИЯ -->
       <div class="panel admin-stats-panel">
@@ -63,7 +63,7 @@
       </div>
 
       <!-- ОЧЕРЕДЬ ЗАКАЗОВ С TWITCH -->
-      <div class="panel panel-pending" id="pendingPanel" style="display:none;">
+      <div class="panel panel-pending" id="pendingPanel" hidden>
         <div class="panel-header">
           <h2>⏳ Входящие заказы с Twitch (<span id="pendingCount">0</span>)</h2>
         </div>
@@ -74,7 +74,7 @@
       <div class="panel">
         <div class="panel-header">
           <h2 id="formTitle">➕ Добавить новую карту</h2>
-          <button class="btn" id="btnResetForm" style="display:none;">Отменить редактирование</button>
+          <button class="btn" id="btnResetForm" hidden>Отменить редактирование</button>
         </div>
 
         <form id="gameForm">
@@ -94,8 +94,8 @@
           </div>
 
           <div class="field cover-preview-wrap">
-            <img id="coverPreview" class="cover-preview" alt="Превью обложки" style="display:none;" />
-            <div style="flex:1;">
+            <img id="coverPreview" class="cover-preview" alt="Превью обложки" hidden />
+            <div class="cover-url-field">
               <label for="fCover">URL обложки (подставится сам при клике выше или вставь вручную)</label>
               <input type="url" id="fCover" placeholder="https://..." />
             </div>
@@ -159,7 +159,7 @@
             <textarea id="fVerdict" placeholder="Честный отзыв или причина дропа..."></textarea>
           </div>
 
-          <button type="submit" class="btn btn-primary" id="btnSubmit" style="padding:11px 22px;">Сохранить карту</button>
+          <button type="submit" class="btn btn-primary btn-submit" id="btnSubmit">Сохранить карту</button>
         </form>
       </div>
 

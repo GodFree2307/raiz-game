@@ -34,7 +34,7 @@
 │   └── og-preview.png            # Превью 1200×630 для Open Graph / Telegram / Twitch
 ├── styles/
 │   ├── theme.css                 # Общие CSS-токены, reset, :focus-visible, toast
-│   ├── main.css                  # Стили публичного сайта (без !important)
+│   ├── main.css                  # Стили публичного сайта
 │   └── admin.css                 # Стили админ-панели
 ├── js/
 │   ├── utils.js                  # Общие утилиты и метаданные мастей (ES module)

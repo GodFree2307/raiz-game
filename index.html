@@ -71,7 +71,7 @@
 
           <div class="hero-actions">
             <button class="btn-draw" id="btnDraw">♦ Тянуть карту</button>
-            <button class="btn-ghost" id="btnGoNow" style="display:none;">Что сейчас ↓</button>
+            <button class="btn-ghost" id="btnGoNow" hidden>Что сейчас ↓</button>
             <button class="btn-ghost" data-view-link="games">Все игры →</button>
           </div>
 
@@ -89,7 +89,7 @@
         </div>
 
         <!-- ЖИВАЯ КАРТОЧКА-СПОТЛАЙТ (ТЕКУЩАЯ ИГРА ИЛИ ЛИДЕР ГОЛОСОВАНИЯ) -->
-        <aside class="spotlight-card" id="heroSpotlight">
+        <aside class="spotlight-card">
           <div class="spotlight-head">
             <span id="spotKicker">♦ В ФОКУСЕ</span>
             <span id="spotBadge">Загрузка...</span>
@@ -103,15 +103,15 @@
             </div>
           </div>
           <div class="spotlight-foot">
-            <span id="spotFootText">Кликни, чтобы открыть карточку</span>
-            <button class="btn-top-draw" data-view-link="voting" style="padding:6px 12px; font-size:0.75rem;">К голосованию →</button>
+            <span>Кликни, чтобы открыть карточку</span>
+            <button class="btn-top-draw btn-top-draw-sm" data-view-link="voting">К голосованию →</button>
           </div>
         </aside>
       </section>
 
       <div class="clean-divider"><span>♦</span></div>
 
-      <section class="section-block" id="now-playing" style="display:none;">
+      <section class="section-block" id="now-playing" hidden>
         <div class="section-head">
           <div>
             <h2 class="section-title"><span class="section-dot">♦</span> Играю сейчас</h2>
@@ -171,7 +171,7 @@
               <div class="vote-status-text" id="voteStatusText">Нажми <strong>★</strong> у любой игры в топе слева или в списке кандидатов ниже.</div>
             </div>
             <div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;" id="voteStatusBtns"></div>
+              <div class="vote-status-btns" id="voteStatusBtns"></div>
               <div class="vote-total-line">Всего голосов: <strong id="voteTotalCount">—</strong></div>
             </div>
           </div>
@@ -179,7 +179,7 @@
 
         <div class="section-head">
           <div>
-            <h3 class="section-title" style="font-size:1.18rem;"><span class="section-dot">♥</span> Все кандидаты из «В планах»</h3>
+            <h3 class="section-title section-title-sm"><span class="section-dot">♥</span> Все кандидаты из «В планах»</h3>
             <p class="section-sub">Кликай по звёздочке, чтобы отдать или перекинуть голос.</p>
           </div>
         </div>
@@ -246,7 +246,7 @@
 
   <footer class="footer">
     <div class="footer-inner">
-      <div><strong style="color:var(--text-main);">Raizedow</strong> · трекер игр со стримов</div>
+      <div><strong class="footer-brand">Raizedow</strong> · трекер игр со стримов</div>
       <div class="footer-links">
         <a href="https://twitch.tv/raizedow_mf" target="_blank" rel="noopener noreferrer">Twitch</a>
         <a href="https://t.me/raizedowstream" target="_blank" rel="noopener noreferrer">Telegram</a>
@@ -260,13 +260,13 @@
     <div class="modal-card">
       <button class="modal-close" id="modalClose" aria-label="Закрыть">&times;</button>
       <div class="modal-suit" id="modalSuit">♦ ВЫБОР КОЛОДЫ</div>
-      <img id="modalPoster" class="modal-poster" src="" alt="" style="display:none;" />
+      <img id="modalPoster" class="modal-poster" alt="" hidden />
       <h2 class="modal-title" id="modalTitle">...</h2>
       <div class="modal-tags" id="modalTags"></div>
       <div class="modal-quote" id="modalQuote">...</div>
       <div class="modal-actions">
-        <button class="btn-draw" id="btnRedraw" style="padding: 10px 18px; font-size: 0.85rem;">Тянуть ещё</button>
-        <button class="btn-secondary" id="btnJumpCard" style="display:none;">Открыть карту</button>
+        <button class="btn-draw btn-draw-sm" id="btnRedraw">Тянуть ещё</button>
+        <button class="btn-secondary" id="btnJumpCard" hidden>Открыть карту</button>
         <button class="btn-secondary" id="btnModalOk">Закрыть</button>
       </div>
     </div>

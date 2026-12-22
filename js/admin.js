@@ -91,10 +91,10 @@ async function authFetch(url, options = {}) {
 }
 
 function setLoggedIn(isLoggedIn) {
-  document.getElementById("loginSection").style.display = isLoggedIn ? "none" : "block";
-  document.getElementById("adminSection").style.display = isLoggedIn ? "block" : "none";
-  document.getElementById("btnLogout").style.display = isLoggedIn ? "inline-flex" : "none";
-  document.getElementById("btnRefresh").style.display = isLoggedIn ? "inline-flex" : "none";
+  document.getElementById("loginSection").hidden = isLoggedIn;
+  document.getElementById("adminSection").hidden = !isLoggedIn;
+  document.getElementById("btnLogout").hidden = !isLoggedIn;
+  document.getElementById("btnRefresh").hidden = !isLoggedIn;
 }
 
 function formatGameMeta(g) {
@@ -123,21 +123,21 @@ function renderSgdbLink(query) {
 const coverPreviewEl = document.getElementById("coverPreview");
 coverPreviewEl.addEventListener("load", () => {
   if (!coverPreviewEl.getAttribute("src")) return;
-  coverPreviewEl.style.display = "block";
+  coverPreviewEl.hidden = false;
 });
 coverPreviewEl.addEventListener("error", () => {
-  coverPreviewEl.style.display = "none";
+  coverPreviewEl.hidden = true;
   coverPreviewEl.removeAttribute("src");
 });
 
 function updateCoverPreview(url) {
-  coverPreviewEl.style.display = "none";
+  coverPreviewEl.hidden = true;
   coverPreviewEl.removeAttribute("src");
   const safe = safeHttpUrl(url);
   if (!safe) return;
   coverPreviewEl.src = safe;
   if (coverPreviewEl.complete && coverPreviewEl.naturalWidth) {
-    coverPreviewEl.style.display = "block";
+    coverPreviewEl.hidden = false;
   }
 }
 document.getElementById("fCover").addEventListener("input", (e) => updateCoverPreview(e.target.value.trim()));
@@ -215,7 +215,7 @@ document.getElementById("btnLogout").addEventListener("click", async () => {
   resetForm();
   document.getElementById("pendingList").innerHTML = "";
   document.getElementById("pendingCount").textContent = "0";
-  document.getElementById("pendingPanel").style.display = "none";
+  document.getElementById("pendingPanel").hidden = true;
   document.getElementById("adminGamesList").innerHTML = "";
   document.getElementById("gamesCount").textContent = "0";
   renderAdminFilterCounts();
@@ -333,15 +333,15 @@ function renderPending() {
   const pending = allGames.filter(g => g.status === "pending");
   const panel = document.getElementById("pendingPanel");
   document.getElementById("pendingCount").textContent = pending.length;
-  if (!pending.length) { panel.style.display = "none"; return; }
-  panel.style.display = "block";
+  if (!pending.length) { panel.hidden = true; return; }
+  panel.hidden = false;
   document.getElementById("pendingList").innerHTML = pending.map(g => {
     const safeId = esc(g.id);
     return `
       <div class="pending-item">
         <div>
           <strong>${esc(g.title)}</strong>
-          <div style="font-size:0.8rem; color:var(--text-muted);">Заказ от <b>@${esc(g.requested_by || "зритель")}</b></div>
+          <div class="pending-meta">Заказ от <b>@${esc(g.requested_by || "зритель")}</b></div>
         </div>
         <div class="game-row-actions">
           <button type="button" class="btn btn-ok" data-action="approve" data-id="${safeId}">✔ В планы сразу</button>
@@ -408,7 +408,7 @@ function renderAdminList() {
             ? `<img class="game-thumb" src="${esc(safeCover)}" alt="" loading="lazy" />`
             : `<div class="game-thumb game-thumb-fallback">♦</div>`}
           <div>
-            <div class="game-row-title">${esc(g.title)} ${g.is_dlc ? '<span style="color:var(--crimson);font-size:0.75rem;">[DLC]</span>' : ""}</div>
+            <div class="game-row-title">${esc(g.title)} ${g.is_dlc ? '<span class="dlc-tag">[DLC]</span>' : ""}</div>
             <div class="game-row-meta">${esc(formatGameMeta(g))}</div>
           </div>
         </div>
@@ -781,7 +781,7 @@ function editGame(id, fromPending) {
   document.getElementById("fReview").value = g.review_url || "";
   document.getElementById("fVerdict").value = g.verdict || "";
   document.getElementById("formTitle").textContent = fromPending ? `⏳ Одобрение заказа: ${g.title}` : `✎ Редактирование: ${g.title}`;
-  document.getElementById("btnResetForm").style.display = "inline-flex";
+  document.getElementById("btnResetForm").hidden = false;
   document.getElementById("gameForm").closest(".panel").scrollIntoView({ behavior: "smooth", block: "start" });
   if (fromPending) document.getElementById("btnSearchCovers").click();
 }
@@ -842,7 +842,7 @@ function resetForm() {
   renderSgdbLink("");
   updateCoverPreview("");
   document.getElementById("formTitle").textContent = "➕ Добавить новую карту";
-  document.getElementById("btnResetForm").style.display = "none";
+  document.getElementById("btnResetForm").hidden = true;
 }
 document.getElementById("btnResetForm").addEventListener("click", resetForm);
 
