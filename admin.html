@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>Админка — Игры Raizedow</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a090d'/%3E%3Cpath d='M32 10L50 32L32 54L14 32Z' fill='%23e0243c'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
@@ -84,6 +86,7 @@
     }
 
     .btn:hover { border-color: var(--silver); background: rgba(255,255,255,0.06); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; pointer-events: none; }
 
     .btn-primary {
       background: linear-gradient(135deg, var(--crimson), var(--burgundy));
@@ -244,6 +247,7 @@
     }
 
     .cover-option {
+      position: relative;
       background: var(--bg-input);
       border: 1px solid var(--silver-dim);
       border-radius: 6px;
@@ -262,13 +266,34 @@
       display: block;
     }
 
-    .cover-option div {
+    .cover-option .cover-title {
       font-size: 0.72rem;
       padding: 5px;
       color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .cover-option .cover-meta {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      right: 5px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: rgba(10, 9, 12, 0.86);
+      color: var(--silver);
+      border: 1px solid var(--silver-dim);
+      pointer-events: none;
+    }
+
+    .cover-option .cover-meta.warn {
+      color: #fde68a;
+      border-color: var(--warn);
+      background: rgba(45, 29, 4, 0.9);
     }
 
     .cover-preview-wrap { display: flex; gap: 14px; align-items: flex-start; }
@@ -377,7 +402,7 @@
           <label for="loginPassword">Пароль</label>
           <input type="password" id="loginPassword" required autocomplete="current-password" />
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:11px;">Войти</button>
+        <button type="submit" class="btn btn-primary" id="btnLogin" style="width:100%; justify-content:center; padding:11px;">Войти</button>
         <div class="err-msg" id="loginError"></div>
       </form>
     </section>
@@ -414,7 +439,7 @@
           </div>
 
           <div class="field cover-preview-wrap">
-            <img id="coverPreview" class="cover-preview" src="" alt="" style="display:none;" onerror="this.style.display='none'" />
+            <img id="coverPreview" class="cover-preview" alt="Превью обложки" style="display:none;" />
             <div style="flex:1;">
               <label for="fCover">URL обложки (подставится сам при клике выше или вставь вручную)</label>
               <input type="url" id="fCover" placeholder="https://..." />
@@ -435,8 +460,8 @@
             </div>
 
             <div class="field">
-              <label for="fRating">Оценка (0–10, можно 8.5)</label>
-              <input type="number" id="fRating" min="0" max="10" step="0.5" placeholder="Пусто, если нет" />
+              <label for="fRating">Оценка (0–10, например 8.5)</label>
+              <input type="number" id="fRating" min="0" max="10" step="0.1" placeholder="Пусто, если нет" />
             </div>
 
             <div class="field">
@@ -500,6 +525,11 @@
   <script src="./config.js"></script>
   <script>
     const { SUPABASE_URL, SUPABASE_KEY } = window.RAIZE_CONFIG || {};
+    const BASE_URL = String(SUPABASE_URL || "")
+      .trim()
+      .replace(/\/+$/, "")
+      .replace(/\/rest\/v1$/i, "");
+    const API_KEY = String(SUPABASE_KEY || "").trim();
     const SESSION_KEY = "raize_admin_session_v2";
 
     const SUIT_LABELS = {
@@ -513,6 +543,12 @@
 
     let session = loadStoredSession();
     let allGames = [];
+    let refreshPromise = null;
+    let toastTimer = null;
+    let isSaving = false;
+    let coverSearchSeq = 0;
+    let coverSearchAbort = null;
+    const busyGameIds = new Set();
 
     function loadStoredSession() {
       try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); }
@@ -533,25 +569,46 @@
       localStorage.setItem(SESSION_KEY, JSON.stringify(session));
     }
 
-    async function refreshSessionIfNeeded(force = false) {
-      if (!session || !session.refresh_token) return false;
-      if (!force && session.expires_at && Date.now() < session.expires_at - 60000) return true;
+    function safeHttpUrl(raw) {
+      const val = String(raw || "").trim();
+      if (!val) return "";
       try {
-        const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
-          method: "POST",
-          headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
-          body: JSON.stringify({ refresh_token: session.refresh_token })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.access_token) {
-          saveSession(null);
-          return false;
-        }
-        saveSession(data);
-        return true;
+        const u = new URL(val);
+        return (u.protocol === "http:" || u.protocol === "https:") ? u.href : "";
       } catch {
-        return false;
+        return "";
       }
+    }
+
+    async function refreshSessionIfNeeded(force = false) {
+      if (!BASE_URL || !API_KEY || !session || !session.refresh_token) return false;
+      if (!force && session.expires_at && Date.now() < session.expires_at - 60000) return true;
+      if (refreshPromise) return refreshPromise;
+
+      refreshPromise = (async () => {
+        try {
+          const res = await fetch(`${BASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+            method: "POST",
+            headers: { "apikey": API_KEY, "Content-Type": "application/json" },
+            body: JSON.stringify({ refresh_token: session.refresh_token })
+          });
+          if (res.status === 400 || res.status === 401) {
+            saveSession(null);
+            return false;
+          }
+          if (!res.ok) return false;
+          const data = await res.json();
+          if (!data || !data.access_token) return false;
+          saveSession(data);
+          return true;
+        } catch {
+          return false;
+        } finally {
+          refreshPromise = null;
+        }
+      })();
+
+      return refreshPromise;
     }
 
     async function authFetch(url, options = {}) {
@@ -559,7 +616,7 @@
       const makeReq = () => fetch(url, {
         ...options,
         headers: {
-          "apikey": SUPABASE_KEY,
+          "apikey": API_KEY,
           "Authorization": `Bearer ${session?.access_token || ""}`,
           ...(options.headers || {})
         }
@@ -576,7 +633,8 @@
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2600);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
     function escapeHtml(str) {
@@ -592,18 +650,48 @@
       document.getElementById("btnRefresh").style.display = isLoggedIn ? "inline-flex" : "none";
     }
 
+    const coverPreviewEl = document.getElementById("coverPreview");
+    coverPreviewEl.addEventListener("load", () => {
+      if (!coverPreviewEl.getAttribute("src")) return;
+      coverPreviewEl.style.display = "block";
+    });
+    coverPreviewEl.addEventListener("error", () => {
+      coverPreviewEl.style.display = "none";
+      coverPreviewEl.removeAttribute("src");
+    });
+
+    function updateCoverPreview(url) {
+      coverPreviewEl.style.display = "none";
+      coverPreviewEl.removeAttribute("src");
+      const safe = safeHttpUrl(url);
+      if (!safe) return;
+      coverPreviewEl.src = safe;
+      if (coverPreviewEl.complete && coverPreviewEl.naturalWidth) {
+        coverPreviewEl.style.display = "block";
+      }
+    }
+    document.getElementById("fCover").addEventListener("input", (e) => updateCoverPreview(e.target.value.trim()));
+
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!BASE_URL || !API_KEY) {
+        document.getElementById("loginError").textContent = "Не загружен config.js";
+        return;
+      }
       const errEl = document.getElementById("loginError");
+      const btnLogin = document.getElementById("btnLogin");
+      const defaultText = btnLogin.textContent;
+      btnLogin.disabled = true;
+      btnLogin.textContent = "Проверяю...";
       errEl.textContent = "Проверяю доступ...";
 
       const email = document.getElementById("loginEmail").value.trim();
       const password = document.getElementById("loginPassword").value;
 
       try {
-        const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+        const res = await fetch(`${BASE_URL}/auth/v1/token?grant_type=password`, {
           method: "POST",
-          headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+          headers: { "apikey": API_KEY, "Content-Type": "application/json" },
           body: JSON.stringify({ email, password })
         });
         const data = await res.json();
@@ -611,16 +699,54 @@
 
         saveSession(data);
         errEl.textContent = "";
+        document.getElementById("loginPassword").value = "";
         setLoggedIn(true);
         await loadAdminGames();
         showToast("Доступ открыт. Сессия сохранена на устройстве.");
       } catch (err) {
         errEl.textContent = err.message;
+      } finally {
+        btnLogin.disabled = false;
+        btnLogin.textContent = defaultText;
       }
     });
 
-    document.getElementById("btnLogout").addEventListener("click", () => {
+    document.getElementById("btnLogout").addEventListener("click", async () => {
+      const btnLogout = document.getElementById("btnLogout");
+      const token = session?.access_token;
+      btnLogout.disabled = true;
+      try {
+        if (BASE_URL && API_KEY && token) {
+          await fetch(`${BASE_URL}/auth/v1/logout`, {
+            method: "POST",
+            headers: {
+              "apikey": API_KEY,
+              "Authorization": `Bearer ${token}`
+            }
+          });
+        }
+      } catch {
+        // Игнорируем ошибку сети при выходе: локальная сессия всё равно очищается
+      } finally {
+        btnLogout.disabled = false;
+      }
+
+      if (coverSearchAbort) {
+        coverSearchAbort.abort();
+        coverSearchAbort = null;
+      }
+      coverSearchSeq++;
       saveSession(null);
+      allGames = [];
+      resetForm();
+      document.getElementById("pendingList").innerHTML = "";
+      document.getElementById("pendingCount").textContent = "0";
+      document.getElementById("pendingPanel").style.display = "none";
+      document.getElementById("adminGamesList").innerHTML = "";
+      document.getElementById("gamesCount").textContent = "0";
+      document.getElementById("adminSearch").value = "";
+      document.getElementById("loginPassword").value = "";
+      document.getElementById("loginError").textContent = "";
       setLoggedIn(false);
     });
 
@@ -628,7 +754,7 @@
 
     async function loadAdminGames() {
       try {
-        const res = await authFetch(`${SUPABASE_URL}/rest/v1/games?select=*&order=created_at.desc`);
+        const res = await authFetch(`${BASE_URL}/rest/v1/games?select=*&order=created_at.desc`);
         if (res.status === 401) {
           saveSession(null);
           setLoggedIn(false);
@@ -650,111 +776,218 @@
       document.getElementById("pendingCount").textContent = pending.length;
       if (!pending.length) { panel.style.display = "none"; return; }
       panel.style.display = "block";
-      document.getElementById("pendingList").innerHTML = pending.map(g => `
-        <div class="pending-item">
-          <div>
-            <strong>${escapeHtml(g.title)}</strong>
-            <div style="font-size:0.8rem; color:var(--text-muted);">Заказ от <b>@${escapeHtml(g.requested_by || "зритель")}</b></div>
+      document.getElementById("pendingList").innerHTML = pending.map(g => {
+        const safeId = escapeHtml(g.id);
+        return `
+          <div class="pending-item">
+            <div>
+              <strong>${escapeHtml(g.title)}</strong>
+              <div style="font-size:0.8rem; color:var(--text-muted);">Заказ от <b>@${escapeHtml(g.requested_by || "зритель")}</b></div>
+            </div>
+            <div class="game-row-actions">
+              <button type="button" class="btn btn-ok" data-action="approve" data-id="${safeId}">✔ В планы сразу</button>
+              <button type="button" class="btn" data-action="edit-pending" data-id="${safeId}">🔍 Подобрать обложку</button>
+              <button type="button" class="btn btn-danger" data-action="delete" data-id="${safeId}">✖ Удалить</button>
+            </div>
           </div>
-          <div class="game-row-actions">
-            <button class="btn btn-ok" onclick="approveQuick('${g.id}')">✔ В планы сразу</button>
-            <button class="btn" onclick="editGame('${g.id}', true)">🔍 Подобрать обложку</button>
-            <button class="btn btn-danger" onclick="deleteGame('${g.id}')">✖ Удалить</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
+    }
+
+    function createThumbFallbackEl() {
+      const div = document.createElement("div");
+      div.className = "game-thumb";
+      div.style.display = "flex";
+      div.style.alignItems = "center";
+      div.style.justifyContent = "center";
+      div.style.color = "var(--crimson)";
+      div.textContent = "♦";
+      return div;
     }
 
     function renderAdminList() {
       const q = document.getElementById("adminSearch").value.trim().toLowerCase();
-      const list = allGames.filter(g => g.status !== "pending" && (!q || g.title.toLowerCase().includes(q)));
+      const list = allGames.filter(g => g.status !== "pending" && (!q || String(g.title || "").toLowerCase().includes(q)));
+      const container = document.getElementById("adminGamesList");
       document.getElementById("gamesCount").textContent = list.length;
-      document.getElementById("adminGamesList").innerHTML = list.map(g => `
-        <div class="game-row">
-          <div class="game-row-left">
-            ${g.cover_url
-              ? `<img class="game-thumb" src="${escapeHtml(g.cover_url)}" alt="" />`
-              : `<div class="game-thumb" style="display:flex;align-items:center;justify-content:center;color:var(--crimson);">♦</div>`}
-            <div>
-              <div class="game-row-title">${escapeHtml(g.title)} ${g.is_dlc ? '<span style="color:var(--crimson);font-size:0.75rem;">[DLC]</span>' : ''}</div>
-              <div class="game-row-meta">
-                ${SUIT_LABELS[g.status] || g.status}
-                ${g.rating != null ? ` • ★ ${g.rating}/10` : ""}
-                ${g.deaths > 0 ? ` • 💀 ${g.deaths}` : ""}
-                ${g.requested_by ? ` • Заказ: @${escapeHtml(g.requested_by)}` : ""}
+      container.innerHTML = list.map(g => {
+        const safeId = escapeHtml(g.id);
+        const safeCover = safeHttpUrl(g.cover_url);
+        return `
+          <div class="game-row">
+            <div class="game-row-left">
+              ${safeCover
+                ? `<img class="game-thumb" src="${escapeHtml(safeCover)}" alt="" loading="lazy" />`
+                : `<div class="game-thumb" style="display:flex;align-items:center;justify-content:center;color:var(--crimson);">♦</div>`}
+              <div>
+                <div class="game-row-title">${escapeHtml(g.title)} ${g.is_dlc ? '<span style="color:var(--crimson);font-size:0.75rem;">[DLC]</span>' : ''}</div>
+                <div class="game-row-meta">
+                  ${escapeHtml(SUIT_LABELS[g.status] || g.status)}
+                  ${g.rating != null ? ` • ★ ${escapeHtml(g.rating)}/10` : ""}
+                  ${g.deaths > 0 ? ` • 💀 ${escapeHtml(g.deaths)}` : ""}
+                  ${g.requested_by ? ` • Заказ: @${escapeHtml(g.requested_by)}` : ""}
+                </div>
               </div>
             </div>
+            <div class="game-row-actions">
+              <button type="button" class="btn" data-action="edit" data-id="${safeId}">✎ Править</button>
+              <button type="button" class="btn btn-danger" data-action="delete" data-id="${safeId}">🗑</button>
+            </div>
           </div>
-          <div class="game-row-actions">
-            <button class="btn" onclick="editGame('${g.id}', false)">✎ Править</button>
-            <button class="btn btn-danger" onclick="deleteGame('${g.id}')">🗑</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
+
+      container.querySelectorAll("img.game-thumb").forEach(img => {
+        img.addEventListener("error", () => img.replaceWith(createThumbFallbackEl()), { once: true });
+      });
     }
 
     document.getElementById("adminSearch").addEventListener("input", renderAdminList);
+
+    function buildCoverCandidates(item) {
+      const urls = [];
+      if (item.steamAppID) {
+        const id = encodeURIComponent(String(item.steamAppID));
+        urls.push(
+          `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${id}/library_600x900_2x.jpg`,
+          `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${id}/library_600x900.jpg`,
+          `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${id}/capsule_616x353.jpg`,
+          `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${id}/header.jpg`
+        );
+      }
+      const thumb = safeHttpUrl(item.thumb);
+      if (thumb) urls.push(thumb);
+      return [...new Set(urls)];
+    }
 
     document.getElementById("btnSearchCovers").addEventListener("click", async () => {
       const query = document.getElementById("fTitle").value.trim();
       const statusEl = document.getElementById("coverSearchStatus");
       const resultsEl = document.getElementById("coverResults");
       if (!query) { statusEl.textContent = "Сначала впиши название игры."; return; }
+
+      if (coverSearchAbort) coverSearchAbort.abort();
+      coverSearchAbort = new AbortController();
+      const seq = ++coverSearchSeq;
+
       statusEl.textContent = "Ищу постеры в Steam...";
       resultsEl.innerHTML = "";
       try {
-        const res = await fetch(`https://www.cheapshark.com/api/1.0/games?title=${encodeURIComponent(query)}&limit=8`);
+        const res = await fetch(`https://www.cheapshark.com/api/1.0/games?title=${encodeURIComponent(query)}&limit=8`, {
+          signal: coverSearchAbort.signal
+        });
+        if (seq !== coverSearchSeq) return;
         if (!res.ok) throw new Error("API недоступен");
         const items = await res.json();
-        const valid = items.filter(i => i.steamAppID || i.thumb).slice(0, 6);
-        if (!valid.length) { statusEl.textContent = "Ничего не нашлось. Вставь URL вручную ниже."; return; }
+        if (seq !== coverSearchSeq) return;
+
+        const valid = (Array.isArray(items) ? items : [])
+          .filter(i => i && (i.steamAppID || safeHttpUrl(i.thumb)))
+          .slice(0, 6);
+        if (!valid.length) {
+          statusEl.textContent = "Ничего не нашлось. Вставь URL вручную ниже.";
+          return;
+        }
         statusEl.textContent = "Кликни на нужную обложку — ссылка подставится сама:";
-        resultsEl.innerHTML = valid.map(item => {
-          const poster = item.steamAppID
-            ? `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${item.steamAppID}/library_600x900.jpg`
-            : item.thumb;
-          const headerFallback = item.steamAppID
-            ? `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${item.steamAppID}/header.jpg`
-            : item.thumb;
-          return `
-            <div class="cover-option" onclick="pickCover(this.querySelector('img').src)">
-              <img src="${escapeHtml(poster)}"
-                   alt="${escapeHtml(item.external)}"
-                   data-fallback1="${escapeHtml(headerFallback)}"
-                   data-fallback2="${escapeHtml(item.thumb)}"
-                   onerror="if(!this.dataset.step){this.dataset.step='1';this.src=this.dataset.fallback1;}else if(this.dataset.step==='1'){this.dataset.step='2';this.src=this.dataset.fallback2;}" />
-              <div title="${escapeHtml(item.external)}">${escapeHtml(item.external)}</div>
-            </div>
-          `;
-        }).join("");
+
+        for (const item of valid) {
+          const candidates = buildCoverCandidates(item);
+          if (!candidates.length) continue;
+
+          const card = document.createElement("div");
+          card.className = "cover-option";
+          card.dataset.action = "pick-cover";
+          card.tabIndex = 0;
+          card.setAttribute("role", "button");
+
+          const img = document.createElement("img");
+          img.alt = String(item.external || "");
+          let idx = 0;
+
+          const badge = document.createElement("div");
+          badge.className = "cover-meta";
+          badge.textContent = "...";
+
+          const caption = document.createElement("div");
+          caption.className = "cover-title";
+          caption.title = String(item.external || "");
+          caption.textContent = String(item.external || "");
+
+          img.addEventListener("load", () => {
+            const w = img.naturalWidth || 0;
+            const h = img.naturalHeight || 0;
+            const isWide = w > h * 1.15;
+            const isSmall = w < 300;
+            let text = `${w}×${h}`;
+            if (isWide) text += " ⚠ шир.";
+            else if (isSmall) text += " ⚠ мал.";
+            badge.textContent = text;
+            badge.classList.toggle("warn", isWide || isSmall);
+          });
+
+          img.addEventListener("error", () => {
+            idx++;
+            if (idx < candidates.length) {
+              img.src = candidates[idx];
+            } else {
+              card.remove();
+            }
+          });
+
+          img.src = candidates[0];
+          card.append(img, badge, caption);
+          resultsEl.appendChild(card);
+        }
       } catch (err) {
+        if (err && err.name === "AbortError") return;
+        if (seq !== coverSearchSeq) return;
         statusEl.textContent = "Ошибка поиска: " + err.message;
       }
     });
 
-    window.pickCover = function(url) {
-      document.getElementById("fCover").value = url;
-      updateCoverPreview(url);
+    function pickCover(url) {
+      const safe = safeHttpUrl(url);
+      if (!safe) return;
+      document.getElementById("fCover").value = safe;
+      updateCoverPreview(safe);
       document.getElementById("coverResults").innerHTML = "";
       document.getElementById("coverSearchStatus").textContent = "Обложка выбрана.";
-    };
-
-    function updateCoverPreview(url) {
-      const img = document.getElementById("coverPreview");
-      if (url) { img.src = url; img.style.display = "block"; }
-      else { img.style.display = "none"; }
     }
-    document.getElementById("fCover").addEventListener("input", (e) => updateCoverPreview(e.target.value.trim()));
 
     document.getElementById("gameForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (isSaving) return;
+
+      const title = document.getElementById("fTitle").value.trim();
+      if (!title) {
+        showToast("Введи название игры.");
+        document.getElementById("fTitle").focus();
+        return;
+      }
+
+      const rawCover = document.getElementById("fCover").value.trim();
+      const rawReview = document.getElementById("fReview").value.trim();
+      const coverUrl = rawCover ? safeHttpUrl(rawCover) : null;
+      const reviewUrl = rawReview ? safeHttpUrl(rawReview) : null;
+
+      if (rawCover && !coverUrl) {
+        showToast("URL обложки должен начинаться с http:// или https://");
+        document.getElementById("fCover").focus();
+        return;
+      }
+      if (rawReview && !reviewUrl) {
+        showToast("Ссылка на пост/клип должна начинаться с http:// или https://");
+        document.getElementById("fReview").focus();
+        return;
+      }
+
       const id = document.getElementById("gameId").value.trim();
       const tagsRaw = document.getElementById("fTags").value.trim();
       const ratingVal = document.getElementById("fRating").value.trim();
 
       const payload = {
-        title: document.getElementById("fTitle").value.trim(),
-        cover_url: document.getElementById("fCover").value.trim() || null,
+        title,
+        cover_url: coverUrl,
         status: document.getElementById("fStatus").value,
         rating: ratingVal !== "" ? Number(ratingVal) : null,
         deaths: Math.max(0, parseInt(document.getElementById("fDeaths").value, 10) || 0),
@@ -762,12 +995,20 @@
         requested_by: document.getElementById("fReq").value.trim().replace(/^@/, "") || null,
         is_dlc: document.getElementById("fDlc").checked,
         tags: tagsRaw ? tagsRaw.split(",").map(t => t.trim()).filter(Boolean) : [],
-        review_url: document.getElementById("fReview").value.trim() || null,
+        review_url: reviewUrl,
         verdict: document.getElementById("fVerdict").value.trim() || null
       };
 
+      const btnSubmit = document.getElementById("btnSubmit");
+      const defaultText = btnSubmit.textContent;
+      isSaving = true;
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = "Сохраняю...";
+
       try {
-        const url = id ? `${SUPABASE_URL}/rest/v1/games?id=eq.${id}` : `${SUPABASE_URL}/rest/v1/games`;
+        const url = id
+          ? `${BASE_URL}/rest/v1/games?id=eq.${encodeURIComponent(id)}`
+          : `${BASE_URL}/rest/v1/games`;
         const res = await authFetch(url, {
           method: id ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json", "Prefer": "return=minimal" },
@@ -779,11 +1020,15 @@
         showToast(id ? "Карта обновлена." : "Карта добавлена.");
       } catch (err) {
         showToast("Ошибка сохранения: " + err.message);
+      } finally {
+        isSaving = false;
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = defaultText;
       }
     });
 
-    window.editGame = function(id, fromPending) {
-      const g = allGames.find(x => x.id === id);
+    function editGame(id, fromPending) {
+      const g = allGames.find(x => String(x.id) === String(id));
       if (!g) return;
       document.getElementById("gameId").value = g.id;
       document.getElementById("fTitle").value = g.title || "";
@@ -800,13 +1045,17 @@
       document.getElementById("fVerdict").value = g.verdict || "";
       document.getElementById("formTitle").textContent = fromPending ? `⏳ Одобрение заказа: ${g.title}` : `✎ Редактирование: ${g.title}`;
       document.getElementById("btnResetForm").style.display = "inline-flex";
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      document.getElementById("gameForm").closest(".panel").scrollIntoView({ behavior: "smooth", block: "start" });
       if (fromPending) document.getElementById("btnSearchCovers").click();
-    };
+    }
 
-    window.approveQuick = async function(id) {
+    async function approveQuick(id, btn) {
+      const key = String(id);
+      if (busyGameIds.has(key)) return;
+      busyGameIds.add(key);
+      if (btn) btn.disabled = true;
       try {
-        const res = await authFetch(`${SUPABASE_URL}/rest/v1/games?id=eq.${id}`, {
+        const res = await authFetch(`${BASE_URL}/rest/v1/games?id=eq.${encodeURIComponent(key)}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json", "Prefer": "return=minimal" },
           body: JSON.stringify({ status: "planned" })
@@ -814,20 +1063,39 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         await loadAdminGames();
         showToast("Заказ одобрен.");
-      } catch (err) { showToast("Ошибка: " + err.message); }
-    };
+      } catch (err) {
+        showToast("Ошибка: " + err.message);
+      } finally {
+        busyGameIds.delete(key);
+        if (btn) btn.disabled = false;
+      }
+    }
 
-    window.deleteGame = async function(id) {
+    async function deleteGame(id, btn) {
+      const key = String(id);
+      if (busyGameIds.has(key)) return;
       if (!confirm("Точно удалить эту карту?")) return;
+      busyGameIds.add(key);
+      if (btn) btn.disabled = true;
       try {
-        const res = await authFetch(`${SUPABASE_URL}/rest/v1/games?id=eq.${id}`, { method: "DELETE" });
+        const res = await authFetch(`${BASE_URL}/rest/v1/games?id=eq.${encodeURIComponent(key)}`, { method: "DELETE" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         await loadAdminGames();
         showToast("Карта удалена.");
-      } catch (err) { showToast("Ошибка удаления: " + err.message); }
-    };
+      } catch (err) {
+        showToast("Ошибка удаления: " + err.message);
+      } finally {
+        busyGameIds.delete(key);
+        if (btn) btn.disabled = false;
+      }
+    }
 
     function resetForm() {
+      if (coverSearchAbort) {
+        coverSearchAbort.abort();
+        coverSearchAbort = null;
+      }
+      coverSearchSeq++;
       document.getElementById("gameForm").reset();
       document.getElementById("gameId").value = "";
       document.getElementById("fDeaths").value = "0";
@@ -839,7 +1107,38 @@
     }
     document.getElementById("btnResetForm").addEventListener("click", resetForm);
 
+    document.addEventListener("click", (e) => {
+      const el = e.target.closest("[data-action]");
+      if (!el) return;
+      const action = el.dataset.action;
+      const id = el.dataset.id;
+      if (action === "approve") approveQuick(id, el);
+      else if (action === "edit-pending") editGame(id, true);
+      else if (action === "edit") editGame(id, false);
+      else if (action === "delete") deleteGame(id, el);
+      else if (action === "pick-cover") {
+        const img = el.querySelector("img");
+        if (img) pickCover(img.currentSrc || img.src);
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        const el = e.target.closest('.cover-option[data-action="pick-cover"]');
+        if (el && el === e.target) {
+          e.preventDefault();
+          el.click();
+        }
+      }
+    });
+
     (async function init() {
+      if (!BASE_URL || !API_KEY) {
+        document.getElementById("loginError").textContent = "Не загружен config.js";
+        document.getElementById("btnLogin").disabled = true;
+        setLoggedIn(false);
+        return;
+      }
       if (session && (session.access_token || session.refresh_token)) {
         const ok = await refreshSessionIfNeeded(false);
         if (ok) {

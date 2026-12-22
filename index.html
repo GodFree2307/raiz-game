@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Игры канала — Raizedow</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a090d'/%3E%3Cpath d='M32 10L50 32L32 54L14 32Z' fill='%23e0243c'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet" />
@@ -43,14 +44,18 @@
       display: flex;
       flex-direction: column;
       line-height: 1.45;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     button, a {
       -webkit-tap-highlight-color: transparent;
       transition: background-color 0.24s var(--ease), border-color 0.24s var(--ease), color 0.24s var(--ease), box-shadow 0.24s var(--ease), transform 0.22s var(--ease), opacity 0.22s var(--ease);
     }
-    button:active, .social-pill:active { transform: scale(0.97) !important; }
+    button:active, .social-pill:active, .btn-top-draw:active, .nav-tab:active { transform: scale(0.97); }
+    :focus-visible {
+      outline: 2px solid var(--crimson-soft);
+      outline-offset: 2px;
+    }
 
     /* ШАПКА */
     .topbar {
@@ -98,6 +103,8 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
       box-shadow: 0 0 16px rgba(224, 36, 60, 0.3);
     }
     .btn-top-draw:hover { box-shadow: 0 0 24px rgba(224, 36, 60, 0.56); border-color: rgba(255,255,255,0.38); }
@@ -337,6 +344,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
       padding-top: 12px;
       border-top: 1px solid var(--silver-dim);
@@ -359,7 +367,7 @@
     .section-sub { color: var(--text-muted); font-size: 0.9rem; margin-top: 4px; }
 
     /* ИГРАЮ СЕЙЧАС */
-    .now-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+    .now-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 16px; }
     .now-card {
       background: var(--bg-surface);
       border: 1px solid rgba(224, 36, 60, 0.42);
@@ -400,6 +408,15 @@
       object-fit: contain !important;
       border-radius: 5px;
       box-shadow: 0 6px 20px rgba(0,0,0,0.75);
+    }
+    .thumb-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--crimson);
+      font-size: 1.4rem;
     }
 
     .now-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
@@ -463,11 +480,12 @@
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
       margin-bottom: 32px;
     }
-    .vote-board { display: flex; flex-direction: column; gap: 10px; }
+    .vote-board { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
     .vote-row {
       display: flex;
       align-items: center;
       gap: 12px;
+      min-width: 0;
       padding: 9px 11px;
       border-radius: 10px;
       background: rgba(255,255,255,0.02);
@@ -478,15 +496,26 @@
     .vote-row.voted { background: rgba(75, 13, 27, 0.36); border-color: rgba(224, 36, 60, 0.55); }
     .vote-rank { width: 24px; text-align: center; font-weight: 900; font-size: 0.92rem; color: var(--text-muted); flex-shrink: 0; }
     .vote-row:first-child .vote-rank { color: var(--gold); }
-    .vote-mini-cover {
+    .vote-mini-wrap {
+      position: relative;
       width: 40px;
       height: 54px;
       border-radius: 6px;
-      object-fit: cover;
-      object-position: center top;
+      overflow: hidden;
       border: 1px solid var(--silver-dim);
       background: var(--burgundy-dark);
       flex-shrink: 0;
+    }
+    .vote-mini-wrap.is-wide { padding: 2px; }
+    .vote-mini-wrap .thumb-fallback { font-size: 1.15rem; }
+    .vote-mini-cover {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
     }
     .vote-bar-col { flex: 1; min-width: 0; cursor: pointer; }
     .vote-game-name { font-size: 0.9rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 6px; }
@@ -512,6 +541,7 @@
     .vote-star-btn.active { background: rgba(234, 179, 8, 0.2); }
 
     .vote-status-card {
+      min-width: 0;
       background: rgba(255,255,255,0.025);
       border: 1px solid var(--silver-dim);
       border-radius: 12px;
@@ -526,7 +556,7 @@
     .vote-status-text strong { color: var(--text-main); }
     .vote-total-line { font-size: 0.82rem; color: var(--text-muted); padding-top: 12px; border-top: 1px solid var(--silver-dim); }
 
-    .candidates-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+    .candidates-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 14px; }
     .candidate-card {
       background: var(--bg-surface);
       border: 1px solid var(--silver-dim);
@@ -539,7 +569,17 @@
     }
     .candidate-card.voted { border-color: var(--gold); background: rgba(75, 13, 27, 0.28); }
     .candidate-info { flex: 1; min-width: 0; cursor: pointer; }
-    .candidate-title { font-size: 0.92rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 3px; }
+    .candidate-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      line-height: 1.25;
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 3px;
+    }
     .candidate-meta { font-size: 0.76rem; color: var(--text-muted); }
 
     /* ВСЕ ИГРЫ */
@@ -572,7 +612,7 @@
       border-radius: 999px;
       font-family: inherit;
       font-size: 0.86rem;
-      min-width: 245px;
+      min-width: 280px;
       outline: none;
     }
     .search-input:focus { border-color: var(--crimson); box-shadow: 0 0 0 3px rgba(224,36,60,0.16); }
@@ -596,6 +636,9 @@
       flex-direction: column;
       box-shadow: 0 12px 32px rgba(0,0,0,0.52);
     }
+    .card-front { transform: rotateY(0deg); }
+    .card-scene:not(.flipped) .card-back { pointer-events: none; }
+    .card-scene.flipped .card-front { pointer-events: none; }
     .card-scene[data-status="playing"] .card-face { border-color: var(--crimson); box-shadow: 0 0 24px rgba(224,36,60,0.26); }
     .card-scene[data-status="dropped"] .card-front::after {
       content: "";
@@ -668,7 +711,25 @@
     /* РУБАШКА */
     .card-back { transform: rotateY(180deg); background: var(--bg-card-back); padding: 18px 16px; justify-content: space-between; }
     .back-header { border-bottom: 1px solid var(--silver-dim); padding-bottom: 10px; margin-bottom: 12px; }
-    .back-header h3 { font-size: 1.02rem; font-weight: 800; margin-bottom: 4px; }
+    .back-header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .back-header h3 { font-size: 1.02rem; font-weight: 800; line-height: 1.25; }
+    .back-flip-btn {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--silver-dim);
+      color: var(--silver);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .back-flip-btn:hover { border-color: var(--crimson); color: #fff; background: rgba(224,36,60,0.2); }
     .back-sub { font-size: 0.76rem; color: var(--text-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
     .back-stats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .back-stat-chip { background: rgba(255,255,255,0.05); border: 1px solid var(--silver-dim); padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; }
@@ -730,10 +791,47 @@
     .btn-secondary { background: rgba(255,255,255,0.06); color: var(--text-main); border: 1px solid var(--silver-dim); padding: 10px 16px; border-radius: 999px; font-family: inherit; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
     .btn-secondary:hover { border-color: var(--silver); background: rgba(255,255,255,0.1); }
 
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      left: auto;
+      max-width: calc(100vw - 32px);
+      background: #1a1420;
+      border: 1px solid var(--crimson);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.65);
+      z-index: 200;
+      display: none;
+    }
+    .toast.show { display: block; }
+
     @media (max-width: 920px) {
-      .hero, .vote-panel, .portal-grid { grid-template-columns: 1fr; }
+      .hero, .vote-panel, .portal-grid { grid-template-columns: minmax(0, 1fr); }
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
       .nav-divider { display: none; }
+    }
+    @media (max-width: 768px) {
+      .topbar { position: static; padding: 10px 14px; }
+      .topbar-inner { gap: 10px; }
+      .topbar .btn-twitch,
+      .topbar .btn-tg {
+        font-size: 0;
+        gap: 0;
+        padding: 8px 10px;
+      }
+      .vote-panel { padding: 14px; }
+      .vote-row { gap: 8px; padding: 8px; }
+      .controls { align-items: stretch; }
+      .search-input { width: 100%; min-width: 0; }
+      .toast { right: 16px; left: 16px; text-align: center; }
+    }
+    @media (max-width: 520px) {
+      .card-scene { height: 440px; }
     }
   </style>
 </head>
@@ -750,11 +848,11 @@
         <button class="nav-tab" data-view-link="voting">Голосование</button>
         <button class="nav-tab" data-view-link="games">Все игры</button>
         <span class="nav-divider" aria-hidden="true"></span>
-        <a href="https://twitch.tv/raizedow_mf" target="_blank" rel="noopener" class="nav-tab btn-twitch">
+        <a href="https://twitch.tv/raizedow_mf" target="_blank" rel="noopener noreferrer" aria-label="Twitch" class="nav-tab btn-twitch">
           <svg class="nav-icon" viewBox="0 0 24 24"><path d="M4.265 3 3 6.236v13.223h4.502V21l2.531.85 2.392-2.391h3.658l4.923-4.924V3H4.265zm15.052 10.691-2.813 2.814h-4.502l-2.391 2.391v-2.391H5.813V4.688h13.504v9.003zm-2.812-5.767v4.923h-1.688V7.924h1.688zm-4.502 0v4.923h-1.688V7.924h1.688z"/></svg>
           Twitch
         </a>
-        <a href="https://t.me/raizedowstream" target="_blank" rel="noopener" class="nav-tab btn-tg">
+        <a href="https://t.me/raizedowstream" target="_blank" rel="noopener noreferrer" aria-label="Telegram" class="nav-tab btn-tg">
           <svg class="nav-icon" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
           Telegram
         </a>
@@ -782,17 +880,17 @@
 
           <div class="hero-actions">
             <button class="btn-draw" id="btnDraw">♦ Тянуть карту</button>
-            <button class="btn-ghost" id="btnGoNow">Что сейчас ↓</button>
+            <button class="btn-ghost" id="btnGoNow" style="display:none;">Что сейчас ↓</button>
             <button class="btn-ghost" data-view-link="games">Все игры →</button>
           </div>
 
           <div class="social-block-label">Стримы, анонсы и расписание</div>
           <div class="social-row">
-            <a href="https://twitch.tv/raizedow_mf" target="_blank" rel="noopener" class="social-pill btn-twitch">
+            <a href="https://twitch.tv/raizedow_mf" target="_blank" rel="noopener noreferrer" class="social-pill btn-twitch">
               <svg class="nav-icon" viewBox="0 0 24 24"><path d="M4.265 3 3 6.236v13.223h4.502V21l2.531.85 2.392-2.391h3.658l4.923-4.924V3H4.265zm15.052 10.691-2.813 2.814h-4.502l-2.391 2.391v-2.391H5.813V4.688h13.504v9.003zm-2.812-5.767v4.923h-1.688V7.924h1.688zm-4.502 0v4.923h-1.688V7.924h1.688z"/></svg>
               Стримы на Twitch
             </a>
-            <a href="https://t.me/raizedowstream" target="_blank" rel="noopener" class="social-pill btn-tg">
+            <a href="https://t.me/raizedowstream" target="_blank" rel="noopener noreferrer" class="social-pill btn-tg">
               <svg class="nav-icon" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
               Telegram-канал
             </a>
@@ -805,7 +903,7 @@
             <span id="spotKicker">♦ В ФОКУСЕ</span>
             <span id="spotBadge">Загрузка...</span>
           </div>
-          <div class="spotlight-body" id="spotBody">
+          <div class="spotlight-body" id="spotBody" tabindex="0" role="button">
             <div style="color:var(--text-muted); font-size:0.86rem;">Подтягиваю актуальную игру из базы...</div>
           </div>
           <div class="spotlight-foot">
@@ -835,7 +933,7 @@
           </div>
         </div>
         <div class="portal-grid">
-          <div class="portal-card" data-view-link="voting">
+          <div class="portal-card" data-view-link="voting" tabindex="0" role="button">
             <div>
               <div class="portal-kicker">★ Интерактив чата</div>
               <h3>Голосование за следующую игру</h3>
@@ -843,7 +941,7 @@
             </div>
             <div class="portal-arrow">→</div>
           </div>
-          <div class="portal-card" data-view-link="games">
+          <div class="portal-card" data-view-link="games" tabindex="0" role="button">
             <div>
               <div class="portal-kicker">♦ Каталог</div>
               <h3>Все игры канала</h3>
@@ -871,7 +969,7 @@
           </div>
           <div class="vote-status-card">
             <div>
-              <div class="vote-status-kicker" id="voteStatusKicker">ВЫ ЕЩЁ НЕ ГОЛОСОВАЛИ</div>
+              <div class="vote-status-kicker" id="voteStatusKicker">ТЫ ЕЩЁ НЕ ГОЛОСОВАЛ</div>
               <div class="vote-status-text" id="voteStatusText">Нажми <strong>★</strong> у любой игры в топе слева или в списке кандидатов ниже.</div>
             </div>
             <div>
@@ -910,7 +1008,7 @@
             <button class="tab-btn" data-filter="paused">♠ На паузе <span class="tab-count" id="cnt-paused">0</span></button>
             <button class="tab-btn" data-filter="dropped">✂ Дропнуто <span class="tab-count" id="cnt-dropped">0</span></button>
           </div>
-          <input type="search" id="searchInput" class="search-input" placeholder="Найти игру, тег или заказчика..." />
+          <input type="search" id="searchInput" class="search-input" placeholder="Поиск: игра, тег, @ник..." />
         </div>
 
         <div class="cards-grid" id="cardsGrid">
@@ -924,15 +1022,15 @@
     <div class="footer-inner">
       <div><strong style="color:var(--text-main);">Raizedow</strong> · трекер игр со стримов</div>
       <div class="footer-links">
-        <a href="https://twitch.tv/raizedow_mf" target="_blank" rel="noopener">Twitch</a>
-        <a href="https://t.me/raizedowstream" target="_blank" rel="noopener">Telegram</a>
+        <a href="https://twitch.tv/raizedow_mf" target="_blank" rel="noopener noreferrer">Twitch</a>
+        <a href="https://t.me/raizedowstream" target="_blank" rel="noopener noreferrer">Telegram</a>
       </div>
       <div id="footerTelemetry">0 игр · 0 пройдено · 0 смертей</div>
     </div>
   </footer>
 
   <!-- МОДАЛКА РАНДОМАЙЗЕРА -->
-  <div class="modal-backdrop" id="drawModal">
+  <div class="modal-backdrop" id="drawModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-card">
       <button class="modal-close" id="modalClose" aria-label="Закрыть">&times;</button>
       <div class="modal-suit" id="modalSuit">♦ ВЫБОР КОЛОДЫ</div>
@@ -948,9 +1046,16 @@
     </div>
   </div>
 
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <script src="./config.js"></script>
   <script>
     const { SUPABASE_URL, SUPABASE_KEY } = window.RAIZE_CONFIG || {};
+    const BASE_URL = String(SUPABASE_URL || "")
+      .trim()
+      .replace(/\/+$/, "")
+      .replace(/\/rest\/v1$/i, "");
+    const API_KEY = String(SUPABASE_KEY || "").trim();
     const REACT_KEY = "raize_reactions_v1";
     const VOTE_KEY = "raize_vote_v1";
 
@@ -990,17 +1095,59 @@
     let searchQuery = "";
     let lastDrawnGameId = null;
     let voteBusy = false;
+    let gamesLoaded = false;
+    let pendingScrollToNow = false;
+    let lastModalTrigger = null;
+    let toastTimer = null;
+    const reactionBusy = new Set();
 
     const esc = (s) => String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
     const getReacts = () => { try { return JSON.parse(localStorage.getItem(REACT_KEY) || "{}"); } catch { return {}; } };
     const saveReacts = (m) => localStorage.setItem(REACT_KEY, JSON.stringify(m));
     const getVoteId = () => localStorage.getItem(VOTE_KEY) || "";
-    const setVoteId = (id) => id ? localStorage.setItem(VOTE_KEY, id) : localStorage.removeItem(VOTE_KEY);
+    const setVoteId = (id) => id ? localStorage.setItem(VOTE_KEY, String(id)) : localStorage.removeItem(VOTE_KEY);
 
-    // Плавный скролл с точным учётом высоты липкой шапки (заголовок всегда виден)
+    function plural(n, [one, few, many]) {
+      const abs = Math.abs(Number(n) || 0) % 100;
+      const last = abs % 10;
+      if (abs >= 11 && abs <= 19) return many;
+      if (last === 1) return one;
+      if (last >= 2 && last <= 4) return few;
+      return many;
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "";
+      const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return m ? `${m[3]}.${m[2]}.${m[1]}` : String(iso);
+    }
+
+    function safeHttpUrl(raw) {
+      const val = String(raw || "").trim();
+      if (!val) return "";
+      try {
+        const u = new URL(val);
+        return (u.protocol === "http:" || u.protocol === "https:") ? u.href : "";
+      } catch {
+        return "";
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    // Плавный скролл с точным учётом высоты липкой шапки (только когда она sticky)
     function smoothScrollToEl(el, extraOffset = 22) {
       if (!el) return;
-      const topbarH = document.getElementById("topbar")?.offsetHeight || 68;
+      const topbar = document.getElementById("topbar");
+      const isSticky = topbar && getComputedStyle(topbar).position === "sticky";
+      const topbarH = isSticky ? topbar.offsetHeight : 0;
       const y = el.getBoundingClientRect().top + window.scrollY - topbarH - extraOffset;
       window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
     }
@@ -1011,29 +1158,39 @@
       document.querySelectorAll(".page-view").forEach(v => v.classList.toggle("active", v.id === `view-${next}`));
       document.querySelectorAll(".nav-tab[data-view-link]").forEach(b => b.classList.toggle("active", b.dataset.viewLink === next));
       if (pushHash && location.hash !== `#${next}`) history.pushState(null, "", `#${next}`);
-      if (scrollTop) window.scrollTo({ top: 0, behavior: "smooth" });
+      if (scrollTop) window.scrollTo(0, 0);
     }
 
     function syncFromHash() {
       const h = (location.hash || "#home").replace("#", "");
       if (h === "now-playing") {
         switchView("home", { pushHash: false, scrollTop: false });
-        requestAnimationFrame(() => smoothScrollToEl(document.getElementById("now-playing")));
+        if (!gamesLoaded) {
+          pendingScrollToNow = true;
+        } else {
+          const nowEl = document.getElementById("now-playing");
+          if (nowEl && nowEl.style.display !== "none") {
+            requestAnimationFrame(() => smoothScrollToEl(nowEl));
+          }
+        }
       } else {
+        pendingScrollToNow = false;
         switchView(h, { pushHash: false, scrollTop: false });
       }
     }
     window.addEventListener("hashchange", syncFromHash);
+    window.addEventListener("popstate", syncFromHash);
 
     window.handleCoverLoad = function(img) {
       if (!img || !img.naturalWidth || !img.naturalHeight) return;
       if (img.naturalWidth > img.naturalHeight * 1.15) {
-        const wrap = img.closest(".card-cover-wrap, .now-thumb-wrap, .spotlight-cover-wrap");
+        const wrap = img.closest(".card-cover-wrap, .now-thumb-wrap, .spotlight-cover-wrap, .vote-mini-wrap");
         if (wrap && !wrap.classList.contains("is-wide")) {
           wrap.classList.add("is-wide");
           const bg = document.createElement("div");
           bg.className = "card-cover-bg";
-          bg.style.backgroundImage = `url("${img.src}")`;
+          const safeBg = img.src.replace(/["\\]/g, "\\$&");
+          bg.style.backgroundImage = `url("${safeBg}")`;
           wrap.prepend(bg);
         }
       }
@@ -1046,18 +1203,31 @@
       img.replaceWith(div);
     };
 
+    window.handleThumbError = function(img, symbol = "♦") {
+      const wrap = img.closest(".now-thumb-wrap, .spotlight-cover-wrap, .vote-mini-wrap");
+      if (wrap) {
+        wrap.classList.remove("is-wide");
+        wrap.querySelectorAll(".card-cover-bg").forEach(el => el.remove());
+      }
+      const div = document.createElement("div");
+      div.className = "thumb-fallback";
+      div.textContent = symbol;
+      img.replaceWith(div);
+    };
+
     async function loadGames() {
       const grid = document.getElementById("cardsGrid");
-      if (!SUPABASE_URL || !SUPABASE_KEY || SUPABASE_URL.includes("ТВОЙ_ID")) {
+      if (!BASE_URL || !API_KEY) {
         grid.innerHTML = `<div class="state-box">Не заполнен <b>config.js</b>.</div>`;
         return;
       }
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/games?select=*&order=created_at.desc`, {
-          headers: { "apikey": SUPABASE_KEY }
+        const res = await fetch(`${BASE_URL}/rest/v1/games?select=*&status=neq.pending&order=created_at.desc`, {
+          headers: { "apikey": API_KEY }
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        allGames = await res.json();
+        const rows = await res.json();
+        allGames = (Array.isArray(rows) ? rows : []).filter(g => g && g.status !== "pending");
 
         allGames.sort((a, b) => {
           const oa = SUIT_META[a.status]?.order ?? 99;
@@ -1071,12 +1241,21 @@
         });
 
         const saved = getVoteId();
-        if (saved && !allGames.some(g => g.id === saved && g.status === "planned")) setVoteId("");
+        if (saved && !allGames.some(g => String(g.id) === String(saved) && g.status === "planned")) setVoteId("");
 
         renderStatsAndSpotlight();
         renderNowPlaying();
         renderVoting();
         renderCards();
+
+        gamesLoaded = true;
+        if (pendingScrollToNow) {
+          pendingScrollToNow = false;
+          const nowEl = document.getElementById("now-playing");
+          if (nowEl && nowEl.style.display !== "none") {
+            requestAnimationFrame(() => smoothScrollToEl(nowEl));
+          }
+        }
       } catch (err) {
         grid.innerHTML = `<div class="state-box">Ошибка загрузки: ${esc(err.message)}</div>`;
       }
@@ -1098,35 +1277,44 @@
         const el = document.getElementById(`cnt-${k}`);
         if (el) el.textContent = counts[k];
       }
-      document.getElementById("footerTelemetry").textContent = `${counts.all} игр · ${counts.completed} пройдено · ${deaths} смертей`;
+      document.getElementById("footerTelemetry").textContent =
+        `${counts.all} ${plural(counts.all, ["игра", "игры", "игр"])} · ${counts.completed} пройдено · ${deaths} ${plural(deaths, ["смерть", "смерти", "смертей"])}`;
 
       const planned = allGames.filter(g => g.status === "planned");
       const leader = [...planned].sort((a, b) => (Number(b.votes) || 0) - (Number(a.votes) || 0))[0];
-      document.getElementById("portalVoteText").textContent = leader
-        ? `Сейчас лидирует «${leader.title}» (★ ${Number(leader.votes) || 0}). Отдай свой голос!`
-        : "В планах пока пусто.";
+      if (leader) {
+        const lv = Number(leader.votes) || 0;
+        document.getElementById("portalVoteText").textContent =
+          `Сейчас лидирует «${leader.title}» (★ ${lv} ${plural(lv, ["голос", "голоса", "голосов"])}). Отдай свой голос!`;
+      } else {
+        document.getElementById("portalVoteText").textContent = "В планах пока пусто.";
+      }
       document.getElementById("portalGamesText").textContent =
-        `В списке ${counts.all} игр: ${counts.completed} пройдено, ${counts.planned} в планах, ${counts.paused} на паузе.`;
+        `В списке ${counts.all} ${plural(counts.all, ["игра", "игры", "игр"])}: ${counts.completed} пройдено, ${counts.planned} в планах, ${counts.paused} на паузе.`;
 
       // Правый спотлайт: текущая игра, либо лидер голосования, либо первая в списке
       const playing = allGames.find(g => g.status === "playing");
       const spot = playing || leader || allGames[0];
       const spotBody = document.getElementById("spotBody");
       if (!spot) {
+        spotBody.removeAttribute("data-jump-id");
         spotBody.innerHTML = `<div style="color:var(--text-muted);">Игр в базе пока нет.</div>`;
         return;
       }
 
+      const spotDeaths = Number(spot.deaths) || 0;
+      const spotVotes = Number(spot.votes) || 0;
       document.getElementById("spotKicker").textContent = playing ? "♦ ИГРАЮ СЕЙЧАС" : (leader ? "★ ЛИДЕР ГОЛОСОВАНИЯ" : "♦ ПОСЛЕДНЯЯ ИГРА");
       document.getElementById("spotBadge").textContent = playing
-        ? `💀 ${Number(spot.deaths) || 0} смертей`
-        : (leader ? `★ ${Number(spot.votes) || 0} гол.` : (SUIT_META[spot.status]?.label || ""));
+        ? `💀 ${spotDeaths} ${plural(spotDeaths, ["смерть", "смерти", "смертей"])}`
+        : (leader ? `★ ${spotVotes} ${plural(spotVotes, ["голос", "голоса", "голосов"])}` : (SUIT_META[spot.status]?.label || ""));
 
-      const coverHtml = spot.cover_url
-        ? `<div class="spotlight-cover-wrap"><img class="spotlight-cover" src="${esc(spot.cover_url)}" alt="${esc(spot.title)}" onload="handleCoverLoad(this)" onerror="this.style.display='none'" /></div>`
-        : `<div class="spotlight-cover-wrap" style="display:flex;align-items:center;justify-content:center;color:var(--crimson);font-size:1.8rem;">♦</div>`;
+      const spotCover = safeHttpUrl(spot.cover_url);
+      const coverHtml = spotCover
+        ? `<div class="spotlight-cover-wrap"><img class="spotlight-cover" src="${esc(spotCover)}" alt="${esc(spot.title)}" onload="handleCoverLoad(this)" onerror="handleThumbError(this, '♦')" /></div>`
+        : `<div class="spotlight-cover-wrap"><div class="thumb-fallback" style="font-size:1.8rem;">♦</div></div>`;
 
-      spotBody.dataset.jumpId = spot.id;
+      spotBody.dataset.jumpId = String(spot.id);
       spotBody.innerHTML = `
         ${coverHtml}
         <div class="spotlight-meta">
@@ -1154,12 +1342,13 @@
       btnGoNow.style.display = "inline-flex";
 
       grid.innerHTML = playing.map(g => {
-        const thumb = g.cover_url
-          ? `<div class="now-thumb-wrap"><img class="now-thumb" src="${esc(g.cover_url)}" alt="${esc(g.title)}" onload="handleCoverLoad(this)" onerror="this.style.display='none'" /></div>`
-          : `<div class="now-thumb-wrap" style="display:flex;align-items:center;justify-content:center;color:var(--crimson);font-size:1.5rem;">♦</div>`;
+        const cover = safeHttpUrl(g.cover_url);
+        const thumb = cover
+          ? `<div class="now-thumb-wrap"><img class="now-thumb" src="${esc(cover)}" alt="${esc(g.title)}" onload="handleCoverLoad(this)" onerror="handleThumbError(this, '♦')" /></div>`
+          : `<div class="now-thumb-wrap"><div class="thumb-fallback" style="font-size:1.5rem;">♦</div></div>`;
         const tags = (g.tags && g.tags.length) ? g.tags.slice(0, 2).map(t => "#" + t).join(" ") : "—";
         return `
-          <article class="now-card" data-jump-id="${g.id}">
+          <article class="now-card" data-jump-id="${esc(g.id)}" tabindex="0" role="button">
             ${thumb}
             <div class="now-info">
               <div>
@@ -1178,6 +1367,13 @@
           </article>
         `;
       }).join("");
+    }
+
+    function renderVotingThumb(g) {
+      const cover = safeHttpUrl(g.cover_url);
+      return cover
+        ? `<div class="vote-mini-wrap"><img class="vote-mini-cover" src="${esc(cover)}" alt="" onload="handleCoverLoad(this)" onerror="handleThumbError(this, '♥')" /></div>`
+        : `<div class="vote-mini-wrap"><div class="thumb-fallback">♥</div></div>`;
     }
 
     function renderVoting() {
@@ -1203,54 +1399,48 @@
         board.innerHTML = top.map((g, i) => {
           const v = Number(g.votes) || 0;
           const pct = v > 0 ? Math.max(6, Math.round((v / maxV) * 100)) : 0;
-          const mine = g.id === myVoteId;
-          const thumb = g.cover_url
-            ? `<img class="vote-mini-cover" src="${esc(g.cover_url)}" alt="" onerror="this.style.display='none'" />`
-            : `<div class="vote-mini-cover" style="display:flex;align-items:center;justify-content:center;color:var(--crimson);">♥</div>`;
+          const mine = String(g.id) === String(myVoteId);
           return `
             <div class="vote-row ${mine ? "voted" : ""}">
               <div class="vote-rank">${i + 1}</div>
-              ${thumb}
-              <div class="vote-bar-col" data-jump-id="${g.id}" title="Открыть карту">
+              ${renderVotingThumb(g)}
+              <div class="vote-bar-col" data-jump-id="${esc(g.id)}" title="Открыть карту" tabindex="0" role="button">
                 <div class="vote-game-name">${esc(g.title)}</div>
                 <div class="vote-track"><div class="vote-fill" style="width:${pct}%"></div></div>
               </div>
-              <button class="vote-star-btn ${mine ? "active" : ""}" data-vote-id="${g.id}">★ <span>${v}</span></button>
+              <button type="button" class="vote-star-btn ${mine ? "active" : ""}" data-vote-id="${esc(g.id)}">★ <span>${v}</span></button>
             </div>
           `;
         }).join("");
 
         candGrid.innerHTML = sorted.map(g => {
           const v = Number(g.votes) || 0;
-          const mine = g.id === myVoteId;
-          const thumb = g.cover_url
-            ? `<img class="vote-mini-cover" src="${esc(g.cover_url)}" alt="" onerror="this.style.display='none'" />`
-            : `<div class="vote-mini-cover" style="display:flex;align-items:center;justify-content:center;color:var(--crimson);">♥</div>`;
+          const mine = String(g.id) === String(myVoteId);
           return `
             <div class="candidate-card ${mine ? "voted" : ""}">
-              ${thumb}
-              <div class="candidate-info" data-jump-id="${g.id}">
+              ${renderVotingThumb(g)}
+              <div class="candidate-info" data-jump-id="${esc(g.id)}" tabindex="0" role="button">
                 <div class="candidate-title" title="${esc(g.title)}">${esc(g.title)}</div>
                 <div class="candidate-meta">${g.requested_by ? "Заказ @" + esc(g.requested_by) : "Из личных планов"}</div>
               </div>
-              <button class="vote-star-btn ${mine ? "active" : ""}" data-vote-id="${g.id}">★ <span>${v}</span></button>
+              <button type="button" class="vote-star-btn ${mine ? "active" : ""}" data-vote-id="${esc(g.id)}">★ <span>${v}</span></button>
             </div>
           `;
         }).join("");
       }
 
-      const myGame = planned.find(g => g.id === myVoteId);
+      const myGame = planned.find(g => String(g.id) === String(myVoteId));
       if (myGame) {
-        kicker.textContent = "ВАШ ГОЛОС УЧТЁН ★";
+        kicker.textContent = "ТВОЙ ГОЛОС УЧТЁН ★";
         text.innerHTML = `Ты проголосовал за <strong>${esc(myGame.title)}</strong>. Можешь кликнуть по любой другой игре, чтобы переголосовать.`;
         btns.innerHTML = `
-          <button class="btn-secondary" data-vote-id="${myGame.id}" style="padding:7px 14px; font-size:0.8rem;">Снять голос</button>
-          <button class="btn-top-draw" data-jump-id="${myGame.id}" style="padding:7px 14px;">Открыть карту</button>
+          <button type="button" class="btn-secondary" data-vote-id="${esc(myGame.id)}" style="padding:7px 14px; font-size:0.8rem;">Снять голос</button>
+          <button type="button" class="btn-top-draw" data-jump-id="${esc(myGame.id)}" style="padding:7px 14px;">Открыть карту</button>
         `;
       } else {
-        kicker.textContent = "ВЫ ЕЩЁ НЕ ГОЛОСОВАЛИ";
+        kicker.textContent = "ТЫ ЕЩЁ НЕ ГОЛОСОВАЛ";
         text.innerHTML = `Нажми <strong>★</strong> у любой игры в топе слева или в списке кандидатов ниже.`;
-        btns.innerHTML = `<button class="btn-top-draw" id="btnDrawFromVote" style="padding:8px 16px;">♦ Тянуть случайно</button>`;
+        btns.innerHTML = `<button type="button" class="btn-top-draw" id="btnDrawFromVote" style="padding:8px 16px;">♦ Тянуть случайно</button>`;
       }
     }
 
@@ -1263,9 +1453,10 @@
         if (currentFilter !== "all" && g.status !== currentFilter) return false;
         if (searchQuery) {
           const q = searchQuery.toLowerCase();
+          const qClean = q.replace(/^[@#]+/, "");
           return (g.title || "").toLowerCase().includes(q)
-            || (g.tags || []).some(t => t.toLowerCase().includes(q))
-            || (g.requested_by || "").toLowerCase().includes(q);
+            || (qClean && (g.tags || []).some(t => t.toLowerCase().includes(qClean)))
+            || (qClean && (g.requested_by || "").toLowerCase().includes(qClean));
         }
         return true;
       });
@@ -1278,22 +1469,25 @@
       grid.innerHTML = filtered.map(g => {
         const suit = SUIT_META[g.status] || { label: g.status };
         const reacts = g.reactions || { fire: 0, skull: 0, clown: 0, sleep: 0 };
-        const clicked = myReacts[g.id] || [];
+        const clicked = myReacts[String(g.id)] || [];
         const isPlanned = g.status === "planned";
-        const isVoted = isPlanned && g.id === myVoteId;
+        const isVoted = isPlanned && String(g.id) === String(myVoteId);
+        const safeCover = safeHttpUrl(g.cover_url);
+        const safeReview = safeHttpUrl(g.review_url);
+        const formattedDate = formatDate(g.completed_at);
 
-        const cover = g.cover_url
-          ? `<img class="card-cover" src="${esc(g.cover_url)}" alt="${esc(g.title)}" data-title="${esc(g.title)}" loading="lazy" onload="handleCoverLoad(this)" onerror="handleCoverError(this)" />`
+        const cover = safeCover
+          ? `<img class="card-cover" src="${esc(safeCover)}" alt="${esc(g.title)}" data-title="${esc(g.title)}" loading="lazy" onload="handleCoverLoad(this)" onerror="handleCoverError(this)" />`
           : `<div class="card-cover-fallback"><span>♦</span><div>${esc(g.title)}</div></div>`;
 
         const reactBtns = REACTION_META.map(r => `
-          <button class="react-btn ${clicked.includes(r.key) ? "active" : ""}" data-game-id="${g.id}" data-react="${r.key}" title="${r.title}">
+          <button type="button" class="react-btn ${clicked.includes(r.key) ? "active" : ""}" data-game-id="${esc(g.id)}" data-react="${r.key}" title="${r.title}">
             <span>${r.emoji}</span><span class="react-count">${Number(reacts[r.key] || 0)}</span>
           </button>
         `).join("");
 
         return `
-          <article class="card-scene" data-status="${esc(g.status)}" data-id="${g.id}">
+          <article class="card-scene" data-status="${esc(g.status)}" data-id="${esc(g.id)}" tabindex="0" role="button">
             <div class="card-inner">
               <div class="card-face card-front">
                 <div class="card-cover-wrap">
@@ -1309,11 +1503,11 @@
                 <div class="card-front-footer">
                   <div class="card-title-row">
                     <div class="card-title" title="${esc(g.title)}">${esc(g.title)}</div>
-                    ${isPlanned ? `<button class="card-vote-pill ${isVoted ? "active" : ""}" data-vote-id="${g.id}">★ <span>${Number(g.votes) || 0}</span></button>` : ""}
+                    ${isPlanned ? `<button type="button" class="card-vote-pill ${isVoted ? "active" : ""}" data-vote-id="${esc(g.id)}">★ <span>${Number(g.votes) || 0}</span></button>` : ""}
                   </div>
                   <div class="card-kv-mini">
                     <span class="${g.requested_by ? "req-accent" : ""}">${g.requested_by ? "Заказ @" + esc(g.requested_by) : "Нажми для вердикта ↻"}</span>
-                    <span>${Number(g.deaths) > 0 ? "💀 " + Number(g.deaths) : (g.completed_at || "")}</span>
+                    <span>${Number(g.deaths) > 0 ? "💀 " + Number(g.deaths) : esc(formattedDate)}</span>
                   </div>
                   <div class="reactions-bar">${reactBtns}</div>
                 </div>
@@ -1322,7 +1516,10 @@
               <div class="card-face card-back">
                 <div>
                   <div class="back-header">
-                    <h3>${esc(g.title)}</h3>
+                    <div class="back-header-row">
+                      <h3>${esc(g.title)}</h3>
+                      <button type="button" class="back-flip-btn" aria-label="Перевернуть карту обратно" title="На лицевую сторону">↻</button>
+                    </div>
                     <div class="back-sub">
                       <span>${suit.label}</span>
                       ${g.requested_by ? `<span>Заказ: @${esc(g.requested_by)}</span>` : ""}
@@ -1331,14 +1528,14 @@
                   <div class="back-stats">
                     ${g.rating != null ? `<span class="back-stat-chip">★ ${Number(g.rating).toFixed(1).replace(/\.0$/,"")}/10</span>` : ""}
                     ${Number(g.deaths) > 0 ? `<span class="back-stat-chip">💀 Смертей: ${Number(g.deaths)}</span>` : ""}
-                    ${g.completed_at ? `<span class="back-stat-chip">📅 ${esc(g.completed_at)}</span>` : ""}
-                    ${isPlanned ? `<span class="back-stat-chip" data-back-votes="${g.id}">★ Голосов: ${Number(g.votes) || 0}</span>` : ""}
+                    ${formattedDate ? `<span class="back-stat-chip">📅 ${esc(formattedDate)}</span>` : ""}
+                    ${isPlanned ? `<span class="back-stat-chip" data-back-votes="${esc(g.id)}">★ Голосов: ${Number(g.votes) || 0}</span>` : ""}
                   </div>
                 </div>
                 <div class="back-verdict ${g.verdict ? "" : "empty"}">${g.verdict ? esc(g.verdict) : "Вердикт пока не написан."}</div>
                 <div>
                   ${(g.tags && g.tags.length) ? `<div class="back-tags">${g.tags.map(t => `<span class="tag-chip">#${esc(t)}</span>`).join("")}</div>` : ""}
-                  ${g.review_url ? `<a class="back-link" href="${esc(g.review_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Пост / клип по игре ↗</a>` : ""}
+                  ${safeReview ? `<a class="back-link" href="${esc(safeReview)}" target="_blank" rel="noopener noreferrer">Пост / клип по игре ↗</a>` : ""}
                 </div>
               </div>
             </div>
@@ -1350,79 +1547,137 @@
     function patchCardVotes() {
       const myVote = getVoteId();
       document.querySelectorAll(".card-vote-pill[data-vote-id]").forEach(btn => {
-        const g = allGames.find(x => x.id === btn.dataset.voteId);
+        const g = allGames.find(x => String(x.id) === String(btn.dataset.voteId));
         if (!g) return;
-        btn.classList.toggle("active", g.id === myVote);
+        btn.classList.toggle("active", String(g.id) === String(myVote));
         const s = btn.querySelector("span");
         if (s) s.textContent = Number(g.votes) || 0;
       });
       document.querySelectorAll("[data-back-votes]").forEach(el => {
-        const g = allGames.find(x => x.id === el.dataset.backVotes);
+        const g = allGames.find(x => String(x.id) === String(el.dataset.backVotes));
         if (g) el.textContent = `★ Голосов: ${Number(g.votes) || 0}`;
+      });
+    }
+
+    function syncReactionBtn(gameId, key) {
+      const g = allGames.find(x => String(x.id) === String(gameId));
+      const map = getReacts();
+      const active = (map[String(gameId)] || []).includes(key);
+      const count = g && g.reactions ? Math.max(0, Number(g.reactions[key] || 0)) : 0;
+      const selector = `.react-btn[data-game-id="${CSS.escape(String(gameId))}"][data-react="${CSS.escape(String(key))}"]`;
+      document.querySelectorAll(selector).forEach(btn => {
+        btn.classList.toggle("active", active);
+        const cnt = btn.querySelector(".react-count");
+        if (cnt) cnt.textContent = count;
       });
     }
 
     async function handleVote(targetId) {
       if (voteBusy) return;
       voteBusy = true;
+
+      const target = String(targetId);
       const oldId = getVoteId() || null;
-      const newId = oldId === targetId ? null : targetId;
-      const oldG = oldId ? allGames.find(g => g.id === oldId) : null;
-      const newG = newId ? allGames.find(g => g.id === newId) : null;
-      if (oldG) oldG.votes = Math.max(0, (Number(oldG.votes) || 0) - 1);
-      if (newG) newG.votes = (Number(newG.votes) || 0) + 1;
+      const newId = oldId && String(oldId) === target ? null : target;
+      const oldG = oldId ? allGames.find(g => String(g.id) === String(oldId)) : null;
+      const newG = newId ? allGames.find(g => String(g.id) === String(newId)) : null;
+
+      const prevVoteId = oldId || "";
+      const prevOldVotes = oldG ? (Number(oldG.votes) || 0) : 0;
+      const prevNewVotes = newG ? (Number(newG.votes) || 0) : 0;
+
+      if (oldG) oldG.votes = Math.max(0, prevOldVotes - 1);
+      if (newG) newG.votes = prevNewVotes + 1;
       setVoteId(newId || "");
       renderVoting();
       patchCardVotes();
       renderStatsAndSpotlight();
 
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/switch_vote`, {
+        const res = await fetch(`${BASE_URL}/rest/v1/rpc/switch_vote`, {
           method: "POST",
-          headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+          headers: { "apikey": API_KEY, "Content-Type": "application/json" },
           body: JSON.stringify({ p_new_game_id: newId, p_old_game_id: oldId })
         });
-        if (res.ok) {
-          const data = await res.json();
-          if (oldG && data.old_votes != null) oldG.votes = Number(data.old_votes);
-          if (newG && data.new_votes != null) newG.votes = Number(data.new_votes);
-          renderVoting();
-          patchCardVotes();
-          renderStatsAndSpotlight();
-        }
-      } catch (e) { console.error(e); }
-      finally { voteBusy = false; }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (oldG && data && data.old_votes != null) oldG.votes = Number(data.old_votes);
+        if (newG && data && data.new_votes != null) newG.votes = Number(data.new_votes);
+        renderVoting();
+        patchCardVotes();
+        renderStatsAndSpotlight();
+      } catch (e) {
+        console.error(e);
+        if (oldG) oldG.votes = prevOldVotes;
+        if (newG) newG.votes = prevNewVotes;
+        setVoteId(prevVoteId);
+        renderVoting();
+        patchCardVotes();
+        renderStatsAndSpotlight();
+        showToast("Не удалось сохранить голос. Попробуй позже.");
+      } finally {
+        voteBusy = false;
+      }
     }
 
     async function handleReaction(btn) {
-      const id = btn.dataset.gameId;
+      const id = String(btn.dataset.gameId || "");
       const key = btn.dataset.react;
+      const lockKey = `${id}:${key}`;
+      if (!id || !key || reactionBusy.has(lockKey)) return;
+      reactionBusy.add(lockKey);
+
+      const g = allGames.find(x => String(x.id) === id);
+      const prevReactions = g && g.reactions
+        ? { ...g.reactions }
+        : { fire: 0, skull: 0, clown: 0, sleep: 0 };
       const map = getReacts();
+      const prevHadKey = Object.prototype.hasOwnProperty.call(map, id);
+      const prevList = prevHadKey ? [...(map[id] || [])] : null;
+
       const list = map[id] || [];
       const active = list.includes(key);
       const delta = active ? -1 : 1;
 
-      const cnt = btn.querySelector(".react-count");
-      cnt.textContent = Math.max(0, (Number(cnt.textContent) || 0) + delta);
-      btn.classList.toggle("active", !active);
       map[id] = active ? list.filter(k => k !== key) : [...list, key];
       saveReacts(map);
+      if (g) {
+        g.reactions = {
+          ...prevReactions,
+          [key]: Math.max(0, (Number(prevReactions[key]) || 0) + delta)
+        };
+      }
+      syncReactionBtn(id, key);
 
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/toggle_reaction`, {
+        const res = await fetch(`${BASE_URL}/rest/v1/rpc/toggle_reaction`, {
           method: "POST",
-          headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+          headers: { "apikey": API_KEY, "Content-Type": "application/json" },
           body: JSON.stringify({ p_game_id: id, p_reaction: key, p_delta: delta })
         });
-        if (res.ok) {
-          const updated = await res.json();
-          const g = allGames.find(x => x.id === id);
-          if (g && updated) { g.reactions = updated; cnt.textContent = Number(updated[key] || 0); }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const updated = await res.json();
+        if (g && updated) {
+          g.reactions = updated;
+          syncReactionBtn(id, key);
         }
-      } catch (e) { console.error(e); }
+      } catch (e) {
+        console.error(e);
+        if (g) g.reactions = prevReactions;
+        const rollbackMap = getReacts();
+        if (prevHadKey) rollbackMap[id] = prevList;
+        else delete rollbackMap[id];
+        saveReacts(rollbackMap);
+        syncReactionBtn(id, key);
+        showToast("Не удалось сохранить реакцию. Попробуй позже.");
+      } finally {
+        reactionBusy.delete(lockKey);
+      }
     }
 
     function jumpToCard(gameId) {
+      const targetId = String(gameId);
+      const game = allGames.find(x => String(x.id) === targetId);
       switchView("games", { pushHash: true, scrollTop: false });
       currentFilter = "all";
       searchQuery = "";
@@ -1430,11 +1685,16 @@
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.filter === "all"));
       renderCards();
 
+      const shouldFlip = Boolean(
+        game && (game.verdict || safeHttpUrl(game.review_url) || game.status === "completed" || game.status === "dropped")
+      );
+
       requestAnimationFrame(() => {
-        const card = document.querySelector(`.card-scene[data-id="${gameId}"]`);
+        const card = document.querySelector(`.card-scene[data-id="${CSS.escape(targetId)}"]`);
         if (card) {
           smoothScrollToEl(card, 32);
-          card.classList.add("highlight", "flipped");
+          card.classList.add("highlight");
+          if (shouldFlip) card.classList.add("flipped");
           setTimeout(() => card.classList.remove("highlight"), 2400);
         }
       });
@@ -1447,8 +1707,36 @@
       if (!modalPoster.naturalWidth || !modalPoster.naturalHeight) return;
       modalPoster.classList.toggle("is-wide", modalPoster.naturalWidth > modalPoster.naturalHeight * 1.15);
     }
-    modalPoster.addEventListener("load", syncModalRatio);
-    modalPoster.addEventListener("error", () => { modalPoster.style.display = "none"; });
+    modalPoster.addEventListener("load", () => {
+      if (!modalPoster.getAttribute("src")) return;
+      modalPoster.style.display = "block";
+      syncModalRatio();
+    });
+    modalPoster.addEventListener("error", () => {
+      modalPoster.style.display = "none";
+      modalPoster.removeAttribute("src");
+    });
+
+    function openDrawModal() {
+      if (!drawModal.classList.contains("open")) {
+        lastModalTrigger = document.activeElement;
+      }
+      drawModal.classList.add("open");
+      document.documentElement.style.overflow = "hidden";
+      document.body.style.overflow = "hidden";
+      document.getElementById("modalClose").focus();
+    }
+
+    function closeDrawModal() {
+      if (!drawModal.classList.contains("open")) return;
+      drawModal.classList.remove("open");
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
+      if (lastModalTrigger && typeof lastModalTrigger.focus === "function") {
+        lastModalTrigger.focus();
+      }
+      lastModalTrigger = null;
+    }
 
     function drawCard() {
       const planned = allGames.filter(g => g.status === "planned");
@@ -1458,38 +1746,45 @@
       const quoteEl = document.getElementById("modalQuote");
       const jumpBtn = document.getElementById("btnJumpCard");
 
-      lastDrawnGameId = null;
       tagsEl.innerHTML = "";
       jumpBtn.style.display = "none";
+      modalPoster.style.display = "none";
+      modalPoster.classList.remove("is-wide");
+      modalPoster.removeAttribute("src");
+      modalPoster.alt = "";
 
-      if (Math.random() < 0.05) {
-        suitEl.textContent = "✂ СЕКРЕТНАЯ КАРТА (5%)";
-        modalPoster.style.display = "none";
-        titleEl.textContent = "XXII — Порванная карта";
-        quoteEl.textContent = TORN_TEXT;
-      } else if (!planned.length) {
+      if (!planned.length) {
+        lastDrawnGameId = null;
         suitEl.textContent = "♥ ПЛАНЫ ПУСТЫ";
-        modalPoster.style.display = "none";
         titleEl.textContent = "Нечего тянуть!";
         quoteEl.textContent = "В «В планах» пока пусто — добавь игры в админке.";
+      } else if (Math.random() < 0.05) {
+        lastDrawnGameId = null;
+        suitEl.textContent = "✂ СЕКРЕТНАЯ КАРТА (5%)";
+        titleEl.textContent = "XXII — Порванная карта";
+        quoteEl.textContent = TORN_TEXT;
       } else {
-        const pick = planned[Math.floor(Math.random() * planned.length)];
-        lastDrawnGameId = pick.id;
+        const pool = planned.length > 1 && lastDrawnGameId
+          ? planned.filter(g => String(g.id) !== String(lastDrawnGameId))
+          : planned;
+        const pick = pool[Math.floor(Math.random() * pool.length)] || planned[0];
+        lastDrawnGameId = String(pick.id);
         suitEl.textContent = pick.requested_by ? `♥ ИЗ ПЛАНОВ • ЗАКАЗ ОТ @${pick.requested_by.toUpperCase()}` : "♥ ВЫБОР КОЛОДЫ";
         titleEl.textContent = pick.title;
         quoteEl.textContent = AHA_QUOTES[Math.floor(Math.random() * AHA_QUOTES.length)];
         if (pick.tags && pick.tags.length) tagsEl.innerHTML = pick.tags.map(t => `<span class="tag-chip">#${esc(t)}</span>`).join("");
-        if (pick.cover_url) {
-          modalPoster.classList.remove("is-wide");
-          modalPoster.src = pick.cover_url;
-          modalPoster.style.display = "block";
-          if (modalPoster.complete && modalPoster.naturalWidth) syncModalRatio();
-        } else {
-          modalPoster.style.display = "none";
+        const cover = safeHttpUrl(pick.cover_url);
+        if (cover) {
+          modalPoster.alt = pick.title || "";
+          modalPoster.src = cover;
+          if (modalPoster.complete && modalPoster.naturalWidth) {
+            modalPoster.style.display = "block";
+            syncModalRatio();
+          }
         }
         jumpBtn.style.display = "inline-block";
       }
-      drawModal.classList.add("open");
+      openDrawModal();
     }
 
     // Единое делегирование кликов
@@ -1506,6 +1801,13 @@
       }
       if (e.target.closest("#btnDraw, #btnTopDraw, #btnRedraw, #btnDrawFromVote")) {
         drawCard();
+        return;
+      }
+      const flipBtn = e.target.closest(".back-flip-btn");
+      if (flipBtn) {
+        e.stopPropagation();
+        const card = flipBtn.closest(".card-scene");
+        if (card) card.classList.toggle("flipped");
         return;
       }
       const voteBtn = e.target.closest("[data-vote-id]");
@@ -1526,7 +1828,28 @@
         return;
       }
       const card = e.target.closest(".card-scene");
-      if (card) card.classList.toggle("flipped");
+      if (card) {
+        if (e.target.closest("a, button")) return;
+        if (window.getSelection && window.getSelection().toString().trim()) return;
+        card.classList.toggle("flipped");
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && drawModal.classList.contains("open")) {
+        e.preventDefault();
+        closeDrawModal();
+        return;
+      }
+      if (e.key === "Enter" || e.key === " ") {
+        const tag = (e.target.tagName || "").toLowerCase();
+        if (["input", "textarea", "select", "button", "a"].includes(tag)) return;
+        const interactive = e.target.closest('[tabindex="0"][role="button"]');
+        if (interactive && interactive === e.target) {
+          e.preventDefault();
+          interactive.click();
+        }
+      }
     });
 
     document.getElementById("filterTabs").addEventListener("click", (e) => {
@@ -1538,13 +1861,14 @@
       renderCards();
     });
     document.getElementById("searchInput").addEventListener("input", (e) => { searchQuery = e.target.value.trim(); renderCards(); });
-    document.getElementById("modalClose").addEventListener("click", () => drawModal.classList.remove("open"));
-    document.getElementById("btnModalOk").addEventListener("click", () => drawModal.classList.remove("open"));
-    drawModal.addEventListener("click", (e) => { if (e.target === drawModal) drawModal.classList.remove("open"); });
+    document.getElementById("modalClose").addEventListener("click", closeDrawModal);
+    document.getElementById("btnModalOk").addEventListener("click", closeDrawModal);
+    drawModal.addEventListener("click", (e) => { if (e.target === drawModal) closeDrawModal(); });
     document.getElementById("btnJumpCard").addEventListener("click", () => {
       if (!lastDrawnGameId) return;
-      drawModal.classList.remove("open");
-      jumpToCard(lastDrawnGameId);
+      const targetId = lastDrawnGameId;
+      closeDrawModal();
+      jumpToCard(targetId);
     });
 
     syncFromHash();
