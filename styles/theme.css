@@ -1,0 +1,59 @@
+:root {
+  --bg-obsidian: #0a090d;
+  --bg-surface: #121017;
+  --bg-panel: #131117;
+  --bg-input: #0e0c12;
+  --bg-card: #15121b;
+  --bg-card-back: #1a1420;
+  --burgundy: #4b0d1b;
+  --burgundy-dark: #290710;
+  --crimson: #e0243c;
+  --crimson-soft: #ff4d65;
+  --crimson-glow: rgba(224, 36, 60, 0.34);
+  --gold: #eab308;
+  --silver: #d9d4dc;
+  --silver-dim: rgba(217, 212, 220, 0.16);
+  --silver-mid: rgba(217, 212, 220, 0.32);
+  --text-main: #f5eef0;
+  --text-muted: #988fa0;
+  --ok: #22c55e;
+  --warn: #f59e0b;
+  --radius: 12px;
+  --radius-panel: 10px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-obsidian);
+  color: var(--text-main);
+  min-height: 100vh;
+  line-height: 1.45;
+}
+
+:focus-visible {
+  outline: 2px solid var(--crimson-soft);
+  outline-offset: 2px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  max-width: calc(100vw - 32px);
+  background: #1a1420;
+  border: 1px solid var(--crimson);
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+  z-index: 200;
+  display: none;
+}
+
+.toast.show { display: block; }
