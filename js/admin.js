@@ -17,6 +17,7 @@ let allGames = [];
 let adminStatusFilter = "all";
 let refreshPromise = null;
 let isSaving = false;
+let isResettingVotes = false;
 let coverSearchSeq = 0;
 let coverSearchAbort = null;
 const busyGameIds = new Set();
@@ -218,6 +219,7 @@ document.getElementById("btnLogout").addEventListener("click", async () => {
   document.getElementById("adminGamesList").innerHTML = "";
   document.getElementById("gamesCount").textContent = "0";
   renderAdminFilterCounts();
+  renderAdminStats();
   document.getElementById("adminSearch").value = "";
   document.getElementById("loginPassword").value = "";
   document.getElementById("loginError").textContent = "";
@@ -225,6 +227,88 @@ document.getElementById("btnLogout").addEventListener("click", async () => {
 });
 
 document.getElementById("btnRefresh").addEventListener("click", loadAdminGames);
+
+function renderAdminStats() {
+  const approved = allGames.filter(g => g.status !== "pending");
+  let playing = 0;
+  let completed = 0;
+  let planned = 0;
+  let votes = 0;
+  let deaths = 0;
+  for (const g of approved) {
+    if (g.status === "playing") playing++;
+    else if (g.status === "completed") completed++;
+    else if (g.status === "planned") {
+      planned++;
+      votes += Math.max(0, Number(g.votes) || 0);
+    }
+    deaths += Math.max(0, Number(g.deaths) || 0);
+  }
+  document.getElementById("admStatTotal").textContent = approved.length;
+  document.getElementById("admStatPlaying").textContent = playing;
+  document.getElementById("admStatCompleted").textContent = completed;
+  document.getElementById("admStatPlanned").textContent = planned;
+  document.getElementById("admStatVotes").textContent = votes;
+  document.getElementById("admStatDeaths").textContent = deaths;
+}
+
+async function resetRoundVotes() {
+  if (isResettingVotes) return;
+  const planned = allGames.filter(g => g.status === "planned");
+  const totalVotes = planned.reduce((s, g) => s + Math.max(0, Number(g.votes) || 0), 0);
+  if (!planned.length || totalVotes === 0) {
+    showToast("Голоса в планах уже на нуле.");
+    return;
+  }
+  if (!confirm(`Обнулить ${totalVotes} голосов у ${planned.length} игр в статусе «В планах»?`)) return;
+
+  const btn = document.getElementById("btnResetVotes");
+  const defaultText = btn.textContent;
+  isResettingVotes = true;
+  btn.disabled = true;
+  btn.textContent = "Сбрасываю...";
+
+  try {
+    const res = await authFetch(`${BASE_URL}/rest/v1/games?status=eq.planned`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", "Prefer": "return=minimal" },
+      body: JSON.stringify({ votes: 0 })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    planned.forEach(g => { g.votes = 0; });
+    renderAdminStats();
+    renderAdminList();
+    showToast("Голоса раунда сброшены.");
+  } catch (err) {
+    showToast("Не удалось сбросить голоса: " + err.message);
+  } finally {
+    isResettingVotes = false;
+    btn.disabled = false;
+    btn.textContent = defaultText;
+  }
+}
+
+function exportGamesJson() {
+  const today = new Date().toISOString().slice(0, 10);
+  const payload = {
+    exported_at: new Date().toISOString(),
+    count: allGames.length,
+    games: allGames
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `raizedow-games-${today}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast("Экспорт JSON готов.");
+}
+
+document.getElementById("btnResetVotes").addEventListener("click", resetRoundVotes);
+document.getElementById("btnExportJson").addEventListener("click", exportGamesJson);
 
 async function loadAdminGames() {
   try {
@@ -237,6 +321,7 @@ async function loadAdminGames() {
     }
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     allGames = await res.json();
+    renderAdminStats();
     renderPending();
     renderAdminList();
   } catch (err) {
@@ -391,6 +476,7 @@ async function adjustDeaths(id, delta, triggerBtn) {
     if (String(document.getElementById("gameId").value.trim()) === key) {
       document.getElementById("fDeaths").value = String(nextDeaths);
     }
+    renderAdminStats();
     showToast(`${g.title}: 💀 ${nextDeaths}`);
   } catch (err) {
     showToast("Не удалось обновить смерти: " + err.message);
@@ -430,6 +516,7 @@ async function quickChangeStatus(id, nextStatus, selectEl) {
     if (String(document.getElementById("gameId").value.trim()) === key) {
       document.getElementById("fStatus").value = nextStatus;
     }
+    renderAdminStats();
     renderPending();
     renderAdminList();
     showToast(`${g.title} → ${SUIT_LABELS[nextStatus] || nextStatus}`);

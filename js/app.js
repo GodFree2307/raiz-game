@@ -39,11 +39,13 @@ const showToast = createToast("toast", 3200);
 
 let allGames = [];
 let currentFilter = "all";
+let currentSort = "default";
 let searchQuery = "";
 let lastDrawnGameId = null;
 let voteBusy = false;
 let gamesLoaded = false;
 let pendingScrollToNow = false;
+let pendingJumpGameId = null;
 let lastModalTrigger = null;
 const reactionBusy = new Set();
 
@@ -62,6 +64,16 @@ function smoothScrollToEl(el, extraOffset = 22) {
   window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
 }
 
+function parseHashRoute() {
+  const raw = (location.hash || "#home").replace(/^#/, "");
+  const [viewPart, queryPart = ""] = raw.split("?");
+  const params = new URLSearchParams(queryPart);
+  return {
+    view: viewPart || "home",
+    gameId: params.get("id") || ""
+  };
+}
+
 // SPA-роутер подстраниц
 function switchView(viewName, { pushHash = true, scrollTop = true } = {}) {
   const next = ["home", "voting", "games"].includes(viewName) ? viewName : "home";
@@ -72,8 +84,9 @@ function switchView(viewName, { pushHash = true, scrollTop = true } = {}) {
 }
 
 function syncFromHash() {
-  const h = (location.hash || "#home").replace("#", "");
-  if (h === "now-playing") {
+  const { view, gameId } = parseHashRoute();
+  if (view === "now-playing") {
+    pendingJumpGameId = null;
     switchView("home", { pushHash: false, scrollTop: false });
     if (!gamesLoaded) {
       pendingScrollToNow = true;
@@ -83,13 +96,87 @@ function syncFromHash() {
         requestAnimationFrame(() => smoothScrollToEl(nowEl));
       }
     }
+  } else if (view === "games" && gameId) {
+    pendingScrollToNow = false;
+    if (!gamesLoaded) {
+      pendingJumpGameId = gameId;
+      switchView("games", { pushHash: false, scrollTop: false });
+    } else {
+      jumpToCard(gameId, { pushHash: false });
+    }
   } else {
     pendingScrollToNow = false;
-    switchView(h, { pushHash: false, scrollTop: false });
+    pendingJumpGameId = null;
+    switchView(view, { pushHash: false, scrollTop: false });
   }
 }
 window.addEventListener("hashchange", syncFromHash);
 window.addEventListener("popstate", syncFromHash);
+
+function renderLoadingSkeletons() {
+  const kpiGrid = document.getElementById("kpiGrid");
+  if (kpiGrid) kpiGrid.classList.add("is-loading");
+  for (const id of ["statTotal", "statPlaying", "statCompleted", "statDeaths"]) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = "—";
+  }
+  const spotBadge = document.getElementById("spotBadge");
+  if (spotBadge) spotBadge.textContent = "Загрузка...";
+  const spotBody = document.getElementById("spotBody");
+  if (spotBody) {
+    spotBody.removeAttribute("data-jump-id");
+    spotBody.innerHTML = `
+      <div class="skeleton skeleton-poster"></div>
+      <div class="skeleton-stack">
+        <div class="skeleton skeleton-line skeleton-line-lg"></div>
+        <div class="skeleton skeleton-line"></div>
+        <div class="skeleton skeleton-line skeleton-line-sm"></div>
+      </div>
+    `;
+  }
+  const voteBoard = document.getElementById("voteBoard");
+  if (voteBoard) {
+    voteBoard.innerHTML = `<div class="skeleton skeleton-row"></div>`.repeat(3);
+  }
+  const candGrid = document.getElementById("candidatesGrid");
+  if (candGrid) {
+    candGrid.innerHTML = `<div class="skeleton skeleton-row"></div>`.repeat(3);
+  }
+  const cardsGrid = document.getElementById("cardsGrid");
+  if (cardsGrid) {
+    cardsGrid.innerHTML = `<div class="skeleton skeleton-card"></div>`.repeat(4);
+  }
+}
+
+function renderLoadError(message) {
+  const kpiGrid = document.getElementById("kpiGrid");
+  if (kpiGrid) kpiGrid.classList.remove("is-loading");
+  const retryHtml = `
+    <div class="state-error">
+      <div>${esc(message)}</div>
+      <button type="button" class="btn-secondary btn-retry" data-retry-load>↻ Повторить</button>
+    </div>
+  `;
+  const grid = document.getElementById("cardsGrid");
+  if (grid) grid.innerHTML = `<div class="state-box">${retryHtml}</div>`;
+  const spotBadge = document.getElementById("spotBadge");
+  if (spotBadge) spotBadge.textContent = "Ошибка";
+  const spotBody = document.getElementById("spotBody");
+  if (spotBody) {
+    spotBody.removeAttribute("data-jump-id");
+    spotBody.innerHTML = retryHtml;
+  }
+  const voteBoard = document.getElementById("voteBoard");
+  if (voteBoard) voteBoard.innerHTML = retryHtml;
+  const candGrid = document.getElementById("candidatesGrid");
+  if (candGrid) candGrid.innerHTML = `<div class="state-box">${retryHtml}</div>`;
+}
+
+function renderTagChip(tag) {
+  const clean = String(tag || "").trim();
+  if (!clean) return "";
+  return `<button type="button" class="tag-chip" data-tag="${esc(clean)}" title="Показать игры с тегом #${esc(clean)}">#${esc(clean)}</button>`;
+}
 
 function bindCoverImages(container) {
   if (!container) return;
@@ -149,10 +236,10 @@ function bindCoverImages(container) {
   });
 }
 
-async function loadGames() {
-  const grid = document.getElementById("cardsGrid");
+async function loadGames({ showSkeleton = false } = {}) {
+  if (showSkeleton) renderLoadingSkeletons();
   if (!BASE_URL || !API_KEY) {
-    grid.innerHTML = `<div class="state-box">Не заполнен <b>config.js</b>.</div>`;
+    renderLoadError("Не заполнен config.js.");
     return;
   }
   try {
@@ -177,13 +264,20 @@ async function loadGames() {
     const saved = getVoteId();
     if (saved && !allGames.some(g => String(g.id) === String(saved) && g.status === "planned")) setVoteId("");
 
+    const kpiGrid = document.getElementById("kpiGrid");
+    if (kpiGrid) kpiGrid.classList.remove("is-loading");
+
     renderStatsAndSpotlight();
     renderNowPlaying();
     renderVoting();
     renderCards();
 
     gamesLoaded = true;
-    if (pendingScrollToNow) {
+    if (pendingJumpGameId) {
+      const targetId = pendingJumpGameId;
+      pendingJumpGameId = null;
+      jumpToCard(targetId, { pushHash: false });
+    } else if (pendingScrollToNow) {
       pendingScrollToNow = false;
       const nowEl = document.getElementById("now-playing");
       if (nowEl && nowEl.style.display !== "none") {
@@ -191,7 +285,7 @@ async function loadGames() {
       }
     }
   } catch (err) {
-    grid.innerHTML = `<div class="state-box">Ошибка загрузки: ${esc(err.message)}</div>`;
+    renderLoadError(`Ошибка загрузки: ${err.message}`);
   }
 }
 
@@ -255,7 +349,7 @@ function renderStatsAndSpotlight() {
       <div class="spotlight-title">${esc(spot.title)}</div>
       <div class="spotlight-note">${spot.verdict ? esc(spot.verdict) : (spot.requested_by ? "Заказ от @" + esc(spot.requested_by) : "Кликни, чтобы посмотреть карточку и реакции.")}</div>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        ${(spot.tags || []).slice(0, 3).map(t => `<span class="tag-chip">#${esc(t)}</span>`).join("")}
+        ${(spot.tags || []).slice(0, 3).map(renderTagChip).join("")}
       </div>
     </div>
   `;
@@ -383,6 +477,44 @@ function renderVoting() {
   }
 }
 
+function sortGames(list, mode) {
+  const copy = [...list];
+  if (mode === "rating") {
+    copy.sort((a, b) => {
+      const ra = a.rating != null ? Number(a.rating) : -1;
+      const rb = b.rating != null ? Number(b.rating) : -1;
+      if (rb !== ra) return rb - ra;
+      const da = a.completed_at ? Date.parse(a.completed_at) : 0;
+      const db = b.completed_at ? Date.parse(b.completed_at) : 0;
+      if (db !== da) return db - da;
+      return new Date(b.created_at) - new Date(a.created_at);
+    });
+  } else if (mode === "deaths") {
+    copy.sort((a, b) => {
+      const diff = (Number(b.deaths) || 0) - (Number(a.deaths) || 0);
+      if (diff !== 0) return diff;
+      return String(a.title || "").localeCompare(String(b.title || ""), "ru");
+    });
+  } else if (mode === "date") {
+    copy.sort((a, b) => {
+      const da = a.completed_at ? Date.parse(a.completed_at) : 0;
+      const db = b.completed_at ? Date.parse(b.completed_at) : 0;
+      if (db !== da) return db - da;
+      return new Date(b.created_at) - new Date(a.created_at);
+    });
+  } else if (mode === "votes") {
+    copy.sort((a, b) => {
+      const diff = (Number(b.votes) || 0) - (Number(a.votes) || 0);
+      if (diff !== 0) return diff;
+      const pa = a.status === "planned" ? 0 : 1;
+      const pb = b.status === "planned" ? 0 : 1;
+      if (pa !== pb) return pa - pb;
+      return new Date(b.created_at) - new Date(a.created_at);
+    });
+  }
+  return copy;
+}
+
 function renderCards() {
   const grid = document.getElementById("cardsGrid");
   const myReacts = getReacts();
@@ -400,12 +532,14 @@ function renderCards() {
     return true;
   });
 
-  if (!filtered.length) {
+  const sorted = sortGames(filtered, currentSort);
+
+  if (!sorted.length) {
     grid.innerHTML = `<div class="state-box">По этому фильтру игр нет.</div>`;
     return;
   }
 
-  grid.innerHTML = filtered.map(g => {
+  grid.innerHTML = sorted.map(g => {
     const suit = SUIT_META[g.status] || { label: g.status };
     const reacts = g.reactions || { fire: 0, skull: 0, clown: 0, sleep: 0 };
     const clicked = myReacts[String(g.id)] || [];
@@ -457,7 +591,10 @@ function renderCards() {
               <div class="back-header">
                 <div class="back-header-row">
                   <h3>${esc(g.title)}</h3>
-                  <button type="button" class="back-flip-btn" aria-label="Перевернуть карту обратно" title="На лицевую сторону">↻</button>
+                  <div class="back-header-actions">
+                    <button type="button" class="back-share-btn" data-copy-link="${esc(g.id)}" aria-label="Скопировать ссылку на игру" title="Скопировать ссылку на карту">🔗</button>
+                    <button type="button" class="back-flip-btn" aria-label="Перевернуть карту обратно" title="На лицевую сторону">↻</button>
+                  </div>
                 </div>
                 <div class="back-sub">
                   <span>${suit.label}</span>
@@ -473,7 +610,7 @@ function renderCards() {
             </div>
             <div class="back-verdict ${g.verdict ? "" : "empty"}">${g.verdict ? esc(g.verdict) : "Вердикт пока не написан."}</div>
             <div>
-              ${(g.tags && g.tags.length) ? `<div class="back-tags">${g.tags.map(t => `<span class="tag-chip">#${esc(t)}</span>`).join("")}</div>` : ""}
+              ${(g.tags && g.tags.length) ? `<div class="back-tags">${g.tags.map(renderTagChip).join("")}</div>` : ""}
               ${safeReview ? `<a class="back-link" href="${esc(safeReview)}" target="_blank" rel="noopener noreferrer">Пост / клип по игре ↗</a>` : ""}
             </div>
           </div>
@@ -616,18 +753,62 @@ async function handleReaction(btn) {
   }
 }
 
-function jumpToCard(gameId) {
+function filterByTag(tag) {
+  const clean = String(tag || "").trim().replace(/^#+/, "");
+  if (!clean) return;
+  closeDrawModal();
+  switchView("games", { pushHash: true, scrollTop: false });
+  currentFilter = "all";
+  searchQuery = `#${clean}`;
+  document.getElementById("searchInput").value = searchQuery;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.filter === "all"));
+  renderCards();
+  requestAnimationFrame(() => smoothScrollToEl(document.getElementById("view-games")));
+  showToast(`Фильтр по тегу #${clean}`);
+}
+
+async function copyGameLink(gameId) {
+  const url = `${location.origin}${location.pathname}#games?id=${encodeURIComponent(String(gameId))}`;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(url);
+    } else {
+      throw new Error("Clipboard API unavailable");
+    }
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = url;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } finally { ta.remove(); }
+  }
+  showToast("Ссылка на карту скопирована!");
+}
+
+function jumpToCard(gameId, { pushHash = true } = {}) {
   const targetId = String(gameId);
   const game = allGames.find(x => String(x.id) === targetId);
-  switchView("games", { pushHash: true, scrollTop: false });
+  switchView("games", { pushHash: false, scrollTop: false });
+  if (pushHash) {
+    const nextHash = `#games?id=${encodeURIComponent(targetId)}`;
+    if (location.hash !== nextHash) history.pushState(null, "", nextHash);
+  }
   currentFilter = "all";
   searchQuery = "";
   document.getElementById("searchInput").value = "";
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.filter === "all"));
   renderCards();
 
+  if (!game) {
+    showToast("Эта игра не найдена в списке.");
+    return;
+  }
+
   const shouldFlip = Boolean(
-    game && (game.verdict || safeHttpUrl(game.review_url) || game.status === "completed" || game.status === "dropped")
+    game.verdict || safeHttpUrl(game.review_url) || game.status === "completed" || game.status === "dropped"
   );
 
   requestAnimationFrame(() => {
@@ -713,7 +894,7 @@ function drawCard() {
     suitEl.textContent = pick.requested_by ? `♥ ИЗ ПЛАНОВ • ЗАКАЗ ОТ @${pick.requested_by.toUpperCase()}` : "♥ ВЫБОР КОЛОДЫ";
     titleEl.textContent = pick.title;
     quoteEl.textContent = AHA_QUOTES[Math.floor(Math.random() * AHA_QUOTES.length)];
-    if (pick.tags && pick.tags.length) tagsEl.innerHTML = pick.tags.map(t => `<span class="tag-chip">#${esc(t)}</span>`).join("");
+    if (pick.tags && pick.tags.length) tagsEl.innerHTML = pick.tags.map(renderTagChip).join("");
     const cover = safeHttpUrl(pick.cover_url);
     if (cover) {
       modalPoster.alt = pick.title || "";
@@ -730,6 +911,23 @@ function drawCard() {
 
 // Единое делегирование кликов
 document.addEventListener("click", async (e) => {
+  if (e.target.closest("[data-retry-load]")) {
+    e.stopPropagation();
+    await loadGames({ showSkeleton: true });
+    return;
+  }
+  const tagBtn = e.target.closest("[data-tag]");
+  if (tagBtn) {
+    e.stopPropagation();
+    filterByTag(tagBtn.dataset.tag);
+    return;
+  }
+  const copyBtn = e.target.closest("[data-copy-link]");
+  if (copyBtn) {
+    e.stopPropagation();
+    await copyGameLink(copyBtn.dataset.copyLink);
+    return;
+  }
   const viewBtn = e.target.closest("[data-view-link]");
   if (viewBtn) {
     e.preventDefault();
@@ -799,6 +997,10 @@ document.getElementById("filterTabs").addEventListener("click", (e) => {
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
   currentFilter = btn.dataset.filter;
+  renderCards();
+});
+document.getElementById("sortSelect").addEventListener("change", (e) => {
+  currentSort = e.target.value || "default";
   renderCards();
 });
 document.getElementById("searchInput").addEventListener("input", (e) => { searchQuery = e.target.value.trim(); renderCards(); });

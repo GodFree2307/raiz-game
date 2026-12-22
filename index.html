@@ -4,6 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Игры канала — Raizedow</title>
+  <meta name="description" content="Трекер игр со стримов Raizedow: во что играю сейчас, пройденные игры с честными оценками и вердиктами, голосование за следующую игру и рандомайзер колоды." />
+  <meta name="theme-color" content="#0a090d" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:site_name" content="Raizedow" />
+  <meta property="og:title" content="Игры канала — Raizedow" />
+  <meta property="og:description" content="Активные прохождения, честные оценки и вердикты на обороте карточек, голосование за следующую игру и случайная карта из планов." />
+  <meta property="og:url" content="https://godfree2307.github.io/raiz-game/" />
+  <meta property="og:image" content="https://godfree2307.github.io/raiz-game/assets/og-preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Игры канала — Raizedow" />
+  <meta name="twitter:description" content="Трекер игр со стримов Raizedow: оценки, вердикты, голосование и рандомайзер." />
+  <meta name="twitter:image" content="https://godfree2307.github.io/raiz-game/assets/og-preview.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a090d'/%3E%3Cpath d='M32 10L50 32L32 54L14 32Z' fill='%23e0243c'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -47,11 +62,11 @@
             Тут собрано всё, во что я сейчас играю на стримах, что уже прошёл и на чём сгорел. Можно почитать мои честные оценки на обороте карточек, проголосовать за следующую игру из планов или просто вытянуть случайную карту, если лень выбирать.
           </p>
 
-          <div class="kpi-grid">
-            <div class="kpi-box"><div class="kpi-val" id="statTotal">0</div><div class="kpi-label">всего игр</div></div>
-            <div class="kpi-box"><div class="kpi-val" id="statPlaying">0</div><div class="kpi-label">играю сейчас</div></div>
-            <div class="kpi-box"><div class="kpi-val" id="statCompleted">0</div><div class="kpi-label">пройдено</div></div>
-            <div class="kpi-box"><div class="kpi-val" id="statDeaths">0</div><div class="kpi-label">смертей всего</div></div>
+          <div class="kpi-grid is-loading" id="kpiGrid">
+            <div class="kpi-box"><div class="kpi-val" id="statTotal">—</div><div class="kpi-label">всего игр</div></div>
+            <div class="kpi-box"><div class="kpi-val" id="statPlaying">—</div><div class="kpi-label">играю сейчас</div></div>
+            <div class="kpi-box"><div class="kpi-val" id="statCompleted">—</div><div class="kpi-label">пройдено</div></div>
+            <div class="kpi-box"><div class="kpi-val" id="statDeaths">—</div><div class="kpi-label">смертей всего</div></div>
           </div>
 
           <div class="hero-actions">
@@ -80,7 +95,12 @@
             <span id="spotBadge">Загрузка...</span>
           </div>
           <div class="spotlight-body" id="spotBody" tabindex="0" role="button">
-            <div style="color:var(--text-muted); font-size:0.86rem;">Подтягиваю актуальную игру из базы...</div>
+            <div class="skeleton skeleton-poster"></div>
+            <div class="skeleton-stack">
+              <div class="skeleton skeleton-line skeleton-line-lg"></div>
+              <div class="skeleton skeleton-line"></div>
+              <div class="skeleton skeleton-line skeleton-line-sm"></div>
+            </div>
           </div>
           <div class="spotlight-foot">
             <span id="spotFootText">Кликни, чтобы открыть карточку</span>
@@ -141,7 +161,9 @@
 
         <div class="vote-panel">
           <div class="vote-board" id="voteBoard">
-            <div style="color:var(--text-muted); font-size:0.88rem;">Считаю голоса...</div>
+            <div class="skeleton skeleton-row"></div>
+            <div class="skeleton skeleton-row"></div>
+            <div class="skeleton skeleton-row"></div>
           </div>
           <div class="vote-status-card">
             <div>
@@ -150,7 +172,7 @@
             </div>
             <div>
               <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;" id="voteStatusBtns"></div>
-              <div class="vote-total-line">Всего голосов: <strong id="voteTotalCount">0</strong></div>
+              <div class="vote-total-line">Всего голосов: <strong id="voteTotalCount">—</strong></div>
             </div>
           </div>
         </div>
@@ -161,7 +183,23 @@
             <p class="section-sub">Кликай по звёздочке, чтобы отдать или перекинуть голос.</p>
           </div>
         </div>
-        <div class="candidates-grid" id="candidatesGrid"></div>
+        <div class="candidates-grid" id="candidatesGrid">
+          <div class="skeleton skeleton-row"></div>
+          <div class="skeleton skeleton-row"></div>
+          <div class="skeleton skeleton-row"></div>
+        </div>
+
+        <aside class="order-guide-card">
+          <div>
+            <div class="portal-kicker">♦ Предложить игру</div>
+            <h3>Как заказать свою игру в список?</h3>
+            <p>Заказывай игру за баллы канала или награды на стриме Twitch — она попадёт на модерацию, а после одобрения появится в «В планах» и в голосовании. Обсудить варианты и посоветовать годноту можно в Telegram-канале.</p>
+          </div>
+          <div class="order-guide-actions">
+            <a href="https://twitch.tv/raizedow_mf" target="_blank" rel="noopener noreferrer" class="social-pill btn-twitch">Заказать на Twitch ↗</a>
+            <a href="https://t.me/raizedowstream" target="_blank" rel="noopener noreferrer" class="social-pill btn-tg">Обсудить в Telegram ↗</a>
+          </div>
+        </aside>
       </section>
     </div>
 
@@ -171,7 +209,7 @@
         <div class="section-head">
           <div>
             <h2 class="section-title"><span class="section-dot">♦</span> Все игры</h2>
-            <p class="section-sub">Кликай по карте, чтобы перевернуть её на рубашку и прочитать вердикт. Реакции работают без логина.</p>
+            <p class="section-sub">Кликай по карте, чтобы перевернуть её на рубашку и прочитать вердикт. Теги кликабельны, реакции работают без логина.</p>
           </div>
         </div>
 
@@ -184,11 +222,23 @@
             <button class="tab-btn" data-filter="paused">♠ На паузе <span class="tab-count" id="cnt-paused">0</span></button>
             <button class="tab-btn" data-filter="dropped">✂ Дропнуто <span class="tab-count" id="cnt-dropped">0</span></button>
           </div>
-          <input type="search" id="searchInput" class="search-input" placeholder="Поиск: игра, тег, @ник..." />
+          <div class="controls-right">
+            <select id="sortSelect" class="sort-select" aria-label="Сортировка игр">
+              <option value="default">По статусу (по умолчанию)</option>
+              <option value="rating">По оценке ↓</option>
+              <option value="deaths">По смертям ↓</option>
+              <option value="date">По дате прохождения ↓</option>
+              <option value="votes">По голосам ↓</option>
+            </select>
+            <input type="search" id="searchInput" class="search-input" placeholder="Поиск: игра, тег, @ник..." />
+          </div>
         </div>
 
         <div class="cards-grid" id="cardsGrid">
-          <div class="state-box">Загружаю список игр из базы...</div>
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
         </div>
       </section>
     </div>
@@ -201,7 +251,7 @@
         <a href="https://twitch.tv/raizedow_mf" target="_blank" rel="noopener noreferrer">Twitch</a>
         <a href="https://t.me/raizedowstream" target="_blank" rel="noopener noreferrer">Telegram</a>
       </div>
-      <div id="footerTelemetry">0 игр · 0 пройдено · 0 смертей</div>
+      <div id="footerTelemetry">—</div>
     </div>
   </footer>
 

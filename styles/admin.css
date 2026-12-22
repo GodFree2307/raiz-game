@@ -495,8 +495,59 @@ textarea { resize: vertical; min-height: 82px; }
   cursor: not-allowed;
 }
 
+/* Сводная статистика и быстрые действия */
+.admin-stats-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.admin-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(96px, 1fr));
+  gap: 10px;
+  flex: 1;
+  min-width: 280px;
+}
+
+.admin-stat-box {
+  background: var(--bg-input);
+  border: 1px solid var(--silver-dim);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.admin-stat-val {
+  font-size: 1.35rem;
+  font-weight: 900;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-stat-label {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.admin-stats-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+@media (max-width: 960px) {
+  .admin-stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 @media (max-width: 720px) {
   .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .admin-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; width: 100%; }
+  .admin-stats-actions { width: 100%; }
+  .admin-stats-actions .btn { flex: 1; justify-content: center; }
   .admin-search-input { max-width: none; width: 100%; }
   .game-row-actions { width: 100%; }
   .inline-status-select { flex: 1; min-width: 130px; }

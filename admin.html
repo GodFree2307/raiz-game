@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0a090d" />
   <title>Админка — Игры Raizedow</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a090d'/%3E%3Cpath d='M32 10L50 32L32 54L14 32Z' fill='%23e0243c'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -44,6 +45,22 @@
 
     <!-- ОСНОВНАЯ ПАНЕЛЬ -->
     <section id="adminSection" style="display:none;">
+
+      <!-- СВОДКА И БЫСТРЫЕ ДЕЙСТВИЯ -->
+      <div class="panel admin-stats-panel">
+        <div class="admin-stats-grid">
+          <div class="admin-stat-box"><div class="admin-stat-val" id="admStatTotal">0</div><div class="admin-stat-label">всего карт</div></div>
+          <div class="admin-stat-box"><div class="admin-stat-val" id="admStatPlaying">0</div><div class="admin-stat-label">играю сейчас</div></div>
+          <div class="admin-stat-box"><div class="admin-stat-val" id="admStatCompleted">0</div><div class="admin-stat-label">пройдено</div></div>
+          <div class="admin-stat-box"><div class="admin-stat-val" id="admStatPlanned">0</div><div class="admin-stat-label">в планах</div></div>
+          <div class="admin-stat-box"><div class="admin-stat-val" id="admStatVotes">0</div><div class="admin-stat-label">голосов в раунде</div></div>
+          <div class="admin-stat-box"><div class="admin-stat-val" id="admStatDeaths">0</div><div class="admin-stat-label">смертей всего</div></div>
+        </div>
+        <div class="admin-stats-actions">
+          <button type="button" class="btn" id="btnResetVotes">🔄 Сбросить голоса раунда</button>
+          <button type="button" class="btn" id="btnExportJson">⬇ Экспорт JSON</button>
+        </div>
+      </div>
 
       <!-- ОЧЕРЕДЬ ЗАКАЗОВ С TWITCH -->
       <div class="panel panel-pending" id="pendingPanel" style="display:none;">
